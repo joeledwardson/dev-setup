@@ -61,6 +61,23 @@
                     "zed-industries/zed"
                   ];
                 }
+                {
+                  # the releases widget can't read addons.mozilla.org, so ask its API directly.
+                  # WASD Navigator is blocked in firefox (nixos-extended-desktop.nix) until a
+                  # version stops swallowing keys while toggled off; 0.9.2 was the last checked
+                  type = "custom-api";
+                  title = "WASD Navigator";
+                  title-url = "https://addons.mozilla.org/en-US/firefox/addon/wasd-navigator/versions/";
+                  cache = "1d";
+                  url = "https://addons.mozilla.org/api/v5/addons/addon/wasd-navigator/versions/?page_size=1";
+                  template = ''
+                    <div class="flex justify-between">
+                      <span class="color-highlight">{{ .JSON.String "results.0.version" }}</span>
+                      <span {{ .JSON.String "results.0.file.created" | parseTime "RFC3339" | toRelativeTime }}></span>
+                    </div>
+                    <p class="size-h6">{{ .JSON.String "results.0.release_notes.en-US" }}</p>
+                  '';
+                }
               ];
             }
           ];
