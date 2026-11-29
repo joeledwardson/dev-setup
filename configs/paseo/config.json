@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "daemon": {
+    "mcp": {
+      "injectIntoAgents": true
+    },
+    "cors": {
+      "allowedOrigins": [
+        "https://app.paseo.sh"
+      ]
+    },
+    "relay": {
+      "enabled": false
+    }
+  },
+  "app": {
+    "baseUrl": "https://app.paseo.sh"
+  },
+  "pluginsEnabled": true,
+  "plugins": {
+    "design-canvas": {
+      "source": "directory",
+      "path": "/etc/paseo/plugins/design-canvas",
+      "enabled": true
+    }
+  }
+}

@@ -18,7 +18,22 @@ let
       npm run postinstall
     '';
   });
+  # Design canvas plugin, same unpacked npm artifact the registry install produces.
+  # The daemon bundles its TypeScript itself, so the package needs no node_modules.
+  # Pin: bump the version AND the hash together; check https://paseo.sh/plugins/961853266hyt/design-canvas
+  designCanvasTarball = pkgs.fetchurl {
+    url = "https://registry.npmjs.org/paseo-design-canvas/-/paseo-design-canvas-0.4.1.tgz";
+    hash = "sha256-HHFadqKcnvC9KbeaXSna56h29nxUHAzPj5U9OjROXo8=";
+  };
+  designCanvasPlugin = pkgs.runCommand "paseo-plugin-design-canvas-0.4.1" { } ''
+    mkdir -p $out
+    tar -xzf ${designCanvasTarball} -C $out --strip-components=1
+  '';
 in {
+  # Stable path for the plugin: ~/.paseo/config.json is a dotbot symlink, so it cannot
+  # carry host-specific store paths. Bump the version+hash above to update.
+  environment.etc."paseo/plugins/design-canvas".source = designCanvasPlugin;
+
   # holds PASEO_PASSWORD, needed by every web, phone or CLI client
   age.secrets.paseo-env.file = ../secrets/paseo-env.age;
 

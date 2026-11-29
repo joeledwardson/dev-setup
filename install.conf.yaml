@@ -58,6 +58,9 @@
     ~/.codex/AGENTS.md: ./configs/agents/AGENTS.md
     ~/.config/opencode/AGENTS.md: ./configs/agents/AGENTS.md
     ~/.codex/hooks.json: ./configs/codex/hooks.json
+    # paseo daemon config. The daemon resolves the symlink before writing, so UI edits
+    # land in this repo file. The design-canvas plugin path is /etc via modules/paseo.nix.
+    ~/.paseo/config.json: ./configs/paseo/config.json
     ~/.local/bin/port-dash: ./configs/bin/port-dash
     ~/.local/bin/tmux-switcher: ./configs/bin/tmux-switcher
     ~/.local/bin/firefox-open-url: ./configs/hypr/scripts/firefox-open-url.sh
