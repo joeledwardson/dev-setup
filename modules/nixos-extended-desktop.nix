@@ -138,10 +138,12 @@
         installation_mode = "normal_installed";
         install_url = "https://addons.mozilla.org/firefox/downloads/latest/focus-input-element/latest.xpi";
       };
-      # WASD Navigator - virtual cursor / link hopping with WASD
+      # WASD Navigator - blocked, which also uninstalls it from every profile.
+      # 0.9.2 swallows a/s/d/w/e/r/q/space even when toggled off (it treats itself as on
+      # until its saved setting loads on each page), which breaks Vimium C hints like "ac".
+      # streaming-server's glance page watches for a new version.
       "wasd@thepreviousone" = {
-        installation_mode = "normal_installed";
-        install_url = "https://addons.mozilla.org/firefox/downloads/latest/wasd-navigator/latest.xpi";
+        installation_mode = "blocked";
       };
     };
   };

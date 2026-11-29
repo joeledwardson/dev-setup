@@ -10,11 +10,5 @@
     "extension_id": "{446900e4-71c2-419f-a6a7-df9c091e268b}",
     "command": "_execute_sidebar_action",
     "shortcut": ""
-  },
-  {
-    "note": "WASD Navigator - toggle",
-    "extension_id": "wasd@thepreviousone",
-    "command": "toggle-wasd-navigator",
-    "shortcut": "Ctrl+Alt+O"
   }
 ]
