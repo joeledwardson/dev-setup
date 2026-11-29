@@ -18,21 +18,88 @@ let
       npm run postinstall
     '';
   });
-  # Design canvas plugin, same unpacked npm artifact the registry install produces.
-  # The daemon bundles its TypeScript itself, so the package needs no node_modules.
-  # Pin: bump the version AND the hash together; check https://paseo.sh/plugins/961853266hyt/design-canvas
-  designCanvasTarball = pkgs.fetchurl {
-    url = "https://registry.npmjs.org/paseo-design-canvas/-/paseo-design-canvas-0.4.1.tgz";
-    hash = "sha256-HHFadqKcnvC9KbeaXSna56h29nxUHAzPj5U9OjROXo8=";
+  # Plugins are loaded as "directory" sources from /etc/paseo/plugins/<id>.
+  # The daemon compiles their TypeScript itself, but never runs a manifest "build" step
+  # or installs npm dependencies for a directory source, so any node_modules come from here.
+  # Pin: bump the version/rev AND every hash together (set npmDepsHash to lib.fakeHash to get the new one).
+
+  # Canvas, https://paseo.sh/plugins/supermomonga/canvas
+  # The npm artifact ships its rendering assets prebuilt, plus an npm-shrinkwrap.json for its runtime deps.
+  canvasTarball = pkgs.fetchurl {
+    url = "https://registry.npmjs.org/paseo-canvas/-/paseo-canvas-0.3.1.tgz";
+    hash = "sha256-+DAVAntW6u7/ElvtPTD1ljodMphIdNBdTKVGMSX64mc=";
   };
-  designCanvasPlugin = pkgs.runCommand "paseo-plugin-design-canvas-0.4.1" { } ''
+  # fetchNpmDeps reads package-lock.json, not npm-shrinkwrap.json
+  canvasSource = pkgs.runCommand "paseo-canvas-0.3.1-source" { } ''
     mkdir -p $out
-    tar -xzf ${designCanvasTarball} -C $out --strip-components=1
+    tar -xzf ${canvasTarball} -C $out --strip-components=1
+    cp $out/npm-shrinkwrap.json $out/package-lock.json
   '';
+  canvasPlugin = pkgs.stdenv.mkDerivation {
+    pname = "paseo-plugin-canvas";
+    version = "0.3.1";
+    src = canvasSource;
+    npmDeps = pkgs.fetchNpmDeps {
+      src = canvasSource;
+      hash = "sha256-D7lamwV9hEr1ZfhUOk+h0GaupcV7SB3Lzyqs5f0wLqo=";
+    };
+    npmInstallFlags = [ "--omit=dev" ];
+    nativeBuildInputs = [ nodejs pkgs.npmHooks.npmConfigHook ];
+    dontBuild = true;
+    installPhase = "cp -r . $out";
+  };
+
+  # Follow-up, https://paseo.sh/plugins/tomgrin10/follow-up
+  # Imports only modules the daemon provides, so the unpacked npm artifact is the whole plugin.
+  followUpTarball = pkgs.fetchurl {
+    url = "https://registry.npmjs.org/paseo-follow-up/-/paseo-follow-up-2.5.1.tgz";
+    hash = "sha256-6NBU5SmmbghQKl0A7csdfDfU/N9xMZfMgaqDdlrpyIA=";
+  };
+  followUpPlugin = pkgs.runCommand "paseo-plugin-follow-up-2.5.1" { } ''
+    mkdir -p $out
+    tar -xzf ${followUpTarball} -C $out --strip-components=1
+  '';
+
+  # Host monitor, https://paseo.sh/plugins/a31521424/host-monitor
+  # Not on npm. Lives in a subdirectory of a Git repo and has no dependencies.
+  paseoKitSource = pkgs.fetchFromGitHub {
+    owner = "a31521424";
+    repo = "paseo-kit";
+    rev = "c1e9e5bef734a4aa83e082c448e66f7aaf14af03";
+    hash = "sha256-e37jaxdfrVz2+ztcsDxbD9Y2kp7kat+jwnG3lIvHLTY=";
+  };
+  hostMonitorPlugin = "${paseoKitSource}/plugins/host-monitor";
+
+  # Better Paseo, https://paseo.sh/plugins/roundreddot/better-paseo
+  # Not on npm. Paseo never runs manifest build steps for a directory source, and compiling
+  # the client from source needs devDependencies, so this runs the build step itself.
+  betterPaseoSource = pkgs.fetchFromGitHub {
+    owner = "RoundRedDot";
+    repo = "better-paseo";
+    rev = "a97ad43562d168fc1613f94906ad19fcf2c72f87";
+    hash = "sha256-gWcI5uRJUeVvAaxr9pMJthPbAWjsbAonMGQk2gwDxL4=";
+  };
+  betterPaseoPlugin = pkgs.stdenv.mkDerivation {
+    pname = "paseo-plugin-better-paseo";
+    version = "1.7.0";
+    src = betterPaseoSource;
+    npmDeps = pkgs.fetchNpmDeps {
+      src = betterPaseoSource;
+      hash = "sha256-cdqAerqUMp1YYdA/3Gf89ZrnYTbVMdw1OlOTv24Lz2A=";
+    };
+    npmInstallFlags = [ "--omit=dev" ];
+    nativeBuildInputs = [ nodejs pkgs.npmHooks.npmConfigHook ];
+    # the manifest's second build step; --force because this is not Paseo's staging directory
+    buildPhase = "node scripts/build-client.mjs --install --force";
+    installPhase = "cp -r . $out";
+  };
 in {
-  # Stable path for the plugin: ~/.paseo/config.json is a dotbot symlink, so it cannot
-  # carry host-specific store paths. Bump the version+hash above to update.
-  environment.etc."paseo/plugins/design-canvas".source = designCanvasPlugin;
+  # Stable paths for the plugins: ~/.paseo/config.json is a dotbot symlink, so it cannot
+  # carry host-specific store paths.
+  environment.etc."paseo/plugins/canvas".source = canvasPlugin;
+  environment.etc."paseo/plugins/follow-up".source = followUpPlugin;
+  environment.etc."paseo/plugins/host-monitor".source = hostMonitorPlugin;
+  environment.etc."paseo/plugins/better-paseo".source = betterPaseoPlugin;
 
   # holds PASEO_PASSWORD, needed by every web, phone or CLI client
   age.secrets.paseo-env.file = ../secrets/paseo-env.age;
@@ -49,6 +116,8 @@ in {
     environment = {
       # localhost only, caddy does the https
       PASEO_LISTEN = "127.0.0.1:${toString port}";
+      # the follow-up plugin ignores PASEO_LISTEN and otherwise dials the default port 6767
+      PASEO_DAEMON_URL = "ws://127.0.0.1:${toString port}/ws";
       PASEO_WEB_UI_ENABLED = "true";
       # the daemon answers 403 "Invalid Host header" to any hostname not listed here
       PASEO_HOSTNAMES = hostName;
