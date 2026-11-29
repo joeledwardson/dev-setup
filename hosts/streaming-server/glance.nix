@@ -1,11 +1,31 @@
-{ ... }:
+{ config, pkgs, ... }:
 
 # a reading page, separate from homepage.nix: homepage answers "where are my
 # services", this answers "what's new". widget options are documented at
 # https://github.com/glanceapp/glance/blob/v0.8.8/docs/configuration.md
 {
+  # the two kill-the-newsletter feed URLs are secrets (the repo is public, and
+  # the URL doubles as the inbox address), so they arrive as an agenix-managed
+  # environment file and are referenced with ${...} in the feeds below.
+  # this is only the armored ciphertext, encrypted for streaming-server's host
+  # key; the plaintext lives in ~/investing/.env, never in the repo.
+  age.secrets.glance-investing-feeds.file = pkgs.writeText "glance-investing-feeds.age" ''
+    -----BEGIN AGE ENCRYPTED FILE-----
+    YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IHNzaC1lZDI1NTE5IEtjbVVSdyAwcG1X
+    TU1rZ3AzQVI4VVZvc21KSmVOZ0RTNktYVytGZmlNVzJBSmNEcW1VCk5VTUZTMDNh
+    VGlMSjBVblg2NmYxcWE0ZjZLbWQvbVRqTVRFcE9PSUx5WUkKLS0tIGxwRG9VbUVT
+    bFlsS1cwdlFQNU8xSmR1Y1E4ZjN5SzFCT2tINTg1M3BHSVkKyUY+WEtVqaWQOaqQ
+    wcd6nFe6Yt4xjQt3veVKwuTA8ePU/60JvP5OIqpds4PDojgRx6oK6sl77kczeBTl
+    vbmLE8/BDxN5AwufUWa/+A9DZvOT+0vlata7DLyfGt7xLIQUWnRn7vJd1f4uQwFr
+    gLRong+T8z4aGwfWsLhgDsJiWz+npjA80U5jrjwCj4A2nnCZznMclOa7UsByUVFt
+    0MgjHFSQJb4ZYsSuRvHZQMtP6ySMoYtboAKzVkH6oMhsP8p02UjAcBavCoFJ0KKK
+    crIK1f9L1CnjQsUkPH++wTVs/A==
+    -----END AGE ENCRYPTED FILE-----
+  '';
+
   services.glance = {
     enable = true;
+    environmentFile = config.age.secrets.glance-investing-feeds.path;
     settings = {
       server = {
         # only caddy talks to it, see news.joels-netflix.com in caddy.nix
@@ -34,6 +54,16 @@
                     { url = "https://newsletter.kentbeck.com/feed"; title = "Kent Beck"; }
                     { url = "https://hamel.dev/index.xml"; title = "Hamel Husain"; }
                     { url = "https://eugeneyan.com/rss/"; title = "Eugene Yan"; }
+                  ];
+                }
+                {
+                  type = "rss";
+                  title = "Investing";
+                  style = "detailed-list";
+                  feeds = [
+                    { url = "\${SEA_FEED}"; title = "South East Angels"; }
+                    { url = "\${FOUNDERCAL_FEED}"; title = "foundercal"; }
+                    { url = "https://ukbaa.org.uk/news/feed"; title = "UKBAA"; }
                   ];
                 }
               ];
