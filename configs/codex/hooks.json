@@ -9,6 +9,15 @@
             "command": "bash ~/.config/tmux/plugins/tmux-agent-sidebar/hook.sh codex session-start"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -f '/home/claude/.paseo/plugin-data/follow-up/agent-hook.mjs' ]; then node '/home/claude/.paseo/plugin-data/follow-up/agent-hook.mjs'; fi # paseo-follow-up-hook",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "UserPromptSubmit": [
@@ -19,6 +28,15 @@
             "command": "bash ~/.config/tmux/plugins/tmux-agent-sidebar/hook.sh codex user-prompt-submit"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -f '/home/claude/.paseo/plugin-data/follow-up/agent-hook.mjs' ]; then node '/home/claude/.paseo/plugin-data/follow-up/agent-hook.mjs'; fi # paseo-follow-up-hook",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "PostToolUse": [
@@ -27,6 +45,15 @@
           {
             "type": "command",
             "command": "bash ~/.config/tmux/plugins/tmux-agent-sidebar/hook.sh codex activity-log"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -f '/home/claude/.paseo/plugin-data/follow-up/agent-hook.mjs' ]; then node '/home/claude/.paseo/plugin-data/follow-up/agent-hook.mjs'; fi # paseo-follow-up-hook",
+            "timeout": 10
           }
         ]
       }
@@ -55,6 +82,15 @@
             "command": "$HOME/.claude/scripts/notify-if-unfocused.sh Codex",
             "timeout": 6,
             "async": true
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -f '/home/claude/.paseo/plugin-data/follow-up/agent-hook.mjs' ]; then node '/home/claude/.paseo/plugin-data/follow-up/agent-hook.mjs'; fi # paseo-follow-up-hook",
+            "timeout": 10
           }
         ]
       }

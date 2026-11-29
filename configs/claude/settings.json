@@ -86,6 +86,48 @@
             "command": "$HOME/.claude/scripts/notify-if-unfocused.sh"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -f '/home/claude/.paseo/plugin-data/follow-up/agent-hook.mjs' ]; then node '/home/claude/.paseo/plugin-data/follow-up/agent-hook.mjs'; fi # paseo-follow-up-hook",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -f '/home/claude/.paseo/plugin-data/follow-up/agent-hook.mjs' ]; then node '/home/claude/.paseo/plugin-data/follow-up/agent-hook.mjs'; fi # paseo-follow-up-hook",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -f '/home/claude/.paseo/plugin-data/follow-up/agent-hook.mjs' ]; then node '/home/claude/.paseo/plugin-data/follow-up/agent-hook.mjs'; fi # paseo-follow-up-hook",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -f '/home/claude/.paseo/plugin-data/follow-up/agent-hook.mjs' ]; then node '/home/claude/.paseo/plugin-data/follow-up/agent-hook.mjs'; fi # paseo-follow-up-hook",
+            "timeout": 10
+          }
+        ]
       }
     ]
   },

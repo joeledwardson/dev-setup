@@ -25,6 +25,9 @@ configs/sheldon/plugins.lock
 # temp files
 .swn
 
+# backups the paseo follow-up plugin leaves when it installs its agent hooks
+*.follow-up.bak
+
 # Devenv
 .devenv*
 devenv.local.nix

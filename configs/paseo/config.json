@@ -18,9 +18,24 @@
   },
   "pluginsEnabled": true,
   "plugins": {
-    "design-canvas": {
+    "paseo-canvas": {
       "source": "directory",
-      "path": "/etc/paseo/plugins/design-canvas",
+      "path": "/etc/paseo/plugins/canvas",
+      "enabled": true
+    },
+    "follow-up": {
+      "source": "directory",
+      "path": "/etc/paseo/plugins/follow-up",
+      "enabled": true
+    },
+    "host-monitor": {
+      "source": "directory",
+      "path": "/etc/paseo/plugins/host-monitor",
+      "enabled": true
+    },
+    "better-paseo": {
+      "source": "directory",
+      "path": "/etc/paseo/plugins/better-paseo",
       "enabled": true
     }
   }
