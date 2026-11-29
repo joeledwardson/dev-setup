@@ -57,6 +57,9 @@ in {
     # the immich iphone app needs a publicly-trusted cert to back up in the background
     virtualHosts."photos.${domain}".extraConfig =
       "reverse_proxy localhost:${toString config.services.immich.port}";
+    # trilium notes and canvases (see trilium.nix)
+    virtualHosts."trilium.${domain}".extraConfig =
+      "reverse_proxy localhost:${toString config.services.trilium-server.port}";
     # obsidian live sync (see obsidian-sync.nix). one password guards every note
     # and couchdb has no rate limiting, so refuse anything arriving off the tailnet
     virtualHosts."notes.${domain}".extraConfig = ''
