@@ -5,15 +5,18 @@
 # graphical-session.target, which uwsm activates) and puts the prebuilt binary
 # on PATH.
 #
-# We deliberately do NOT grant the broad `input` group. That group is what lets
-# Neru grab every keyboard for its own evdev `[hotkeys]`; instead the modes are
-# bound as Hyprland SUPER chords in configs/hypr/hyprland.lua. In this mode Neru
-# creates no virtual keyboard, so it also cannot fight keyd.
+# Neru needs the `input` group to grab keyboards via its evdev proxy. Without
+# it, Neru falls back to "overlay keyboard focus" on Wayland, which is flaky:
+# the second key of a multi-key hint label never completes. The group is added
+# to the user in hosts/worker207/configuration.nix.
 #
-# Neru still needs a writable /dev/uinput for its scroll wheel and key proxy on
-# Hyprland. That comes for free from the existing ydotool udev rule + `ydotool`
-# group (see nixos-core-desktop.nix): both tools only need to write
-# /dev/uinput, which is a multiplexing device, so they coexist without conflict.
+# Modes are bound as Hyprland SUPER chords (configs/hypr/hyprland.lua) rather
+# than Neru's own evdev `[hotkeys]`, so a chord fires even when no mode is open.
+#
+# Neru also writes /dev/uinput for its scroll wheel and key proxy. That comes
+# for free from the existing ydotool udev rule + `ydotool` group (see
+# nixos-core-desktop.nix): both tools only need to write /dev/uinput, which is
+# a multiplexing device, so they coexist without conflict.
 #
 # Config is the standard dotfiles file configs/neru/config.toml, symlinked to
 # ~/.config/neru/config.toml by install.conf.yaml. `config` is blanked below so

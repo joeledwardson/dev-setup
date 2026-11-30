@@ -78,7 +78,7 @@ in
     openssh.authorizedKeys.keys = ssh-keys.allKeys ++ user-keys.allKeys;
     description = "claude-code";
     initialPassword = "password";
-    extraGroups = commonGroups;
+    extraGroups = commonGroups ++ [ "input" ]; # neru needs `input` to grab keyboards (see modules/nixos-neru.nix)
   };
   # this stops devenv complaing every time we enter into a shell
   nix.settings.trusted-users = [
