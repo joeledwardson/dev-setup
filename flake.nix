@@ -130,6 +130,7 @@
             ./modules/nixos-base.nix
             ./modules/nixos-core-desktop.nix
             ./modules/nixos-extended-desktop.nix
+            ./modules/nixos-neru.nix
             ./modules/nixos-dictation.nix
             ./hosts/joel-desktop-work/configuration.nix
             ./modules/nixos-netbird.nix
