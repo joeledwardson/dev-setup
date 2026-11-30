@@ -18,7 +18,3 @@
 #   segment  - every word + every control, so every link is reachable (~185)
 #   vision   - tesseract OCR + shapes, gives searchable text (~107, slowest)
 strategy = "contour"
-
-# Alternate hands between the keys of a multi-key label (`jk` -> `ah`), so a
-# two-key label is typed with both hands instead of two fingers on one hand.
-label_alternation = "halves"
