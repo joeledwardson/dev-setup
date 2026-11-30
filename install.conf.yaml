@@ -38,6 +38,7 @@
     ~/.config/io.datasette.llm/default_model.txt: ./configs/io.datasette.llm/default_model.txt
     ~/.config/fuzzel/fuzzel.ini: ./configs/fuzzel/fuzzel.ini
     ~/.config/hyprwhspr-rs/config.jsonc: ./configs/hyprwhspr-rs/config.jsonc
+    ~/.config/neru/config.toml: ./configs/neru/config.toml
     ~/.local/share/applications/custom: ./applications
     ~/.config/mpv/input.conf: ./configs/mpv/input.conf
     ~/.config/mpv/scripts: ./configs/mpv/scripts

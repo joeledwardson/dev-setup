@@ -155,6 +155,26 @@
         "type": "github"
       }
     },
+    "neru": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795954791,
+        "narHash": "sha256-+qi73D9txBvcevanTOV0RADM9Uqt9x1yXfy41CFl4ls=",
+        "owner": "y3owk1n",
+        "repo": "neru",
+        "rev": "4f6d28bea7376a66a309172d024ebbf485c6ca4b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "y3owk1n",
+        "repo": "neru",
+        "type": "github"
+      }
+    },
     "nix-darwin": {
       "inputs": {
         "nixpkgs": [
@@ -322,6 +342,7 @@
       "inputs": {
         "agenix": "agenix",
         "bootvine": "bootvine",
+        "neru": "neru",
         "nix-darwin": "nix-darwin",
         "nixarr": "nixarr",
         "nixflix": "nixflix",
