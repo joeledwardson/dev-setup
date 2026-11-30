@@ -329,6 +329,27 @@ hl.bind('XF86AudioPause', hl.dsp.exec_cmd 'playerctl play-pause', { locked = tru
 hl.bind('XF86AudioPlay', hl.dsp.exec_cmd 'playerctl play-pause', { locked = true })
 hl.bind('XF86AudioPrev', hl.dsp.exec_cmd 'playerctl previous', { locked = true })
 
+--##########
+--## NERU ##
+--##########
+
+-- Neru: Vimium-style keyboard navigation for the whole desktop
+-- (https://github.com/y3owk1n/neru). Bound as Hyprland chords rather than
+-- Neru's own [hotkeys], which need the broad `input` group we deliberately
+-- don't grant (see modules/nixos-neru.nix). The `neru` binary is on PATH via
+-- environment.systemPackages. All chords below are free of the SUPER bindings
+-- above.
+--   hints          = click any element by label   (Vimium's "f")
+--   recursive_grid = narrow a 3x3 grid key-by-key until the cursor lands
+--   grid           = jump by row + column label
+--   scroll         = j/k, d/u, gg/G reading
+--   vim            = move over and edit on-screen text
+hl.bind(mainMod .. '+SHIFT+space', hl.dsp.exec_cmd('neru hints'))
+hl.bind(mainMod .. '+d', hl.dsp.exec_cmd('neru recursive_grid'))
+hl.bind(mainMod .. '+SHIFT+d', hl.dsp.exec_cmd('neru grid'))
+hl.bind(mainMod .. '+m', hl.dsp.exec_cmd('neru scroll'))
+hl.bind(mainMod .. '+SHIFT+v', hl.dsp.exec_cmd('neru vim'))
+
 --#############################
 --## WINDOWS AND WORKSPACES ###
 --#############################
