@@ -36,6 +36,7 @@
     })
     gcalcli
     aerc
+    thunderbird
 
     ### productivity
     libreoffice
