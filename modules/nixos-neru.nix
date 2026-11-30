@@ -8,7 +8,7 @@
 # Neru needs the `input` group to grab keyboards via its evdev proxy. Without
 # it, Neru falls back to "overlay keyboard focus" on Wayland, which is flaky:
 # the second key of a multi-key hint label never completes. The group is added
-# to the user in hosts/worker207/configuration.nix.
+# per-host in hosts/*/configuration.nix (worker207 and joel-desktop-work).
 #
 # Modes are bound as Hyprland SUPER chords (configs/hypr/hyprland.lua) rather
 # than Neru's own evdev `[hotkeys]`, so a chord fires even when no mode is open.
