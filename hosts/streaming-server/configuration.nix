@@ -53,6 +53,8 @@ in {
     enable = true;
     host = "0.0.0.0";
     port = 8090;
+    # Used for the system links in alert notifications; defaults to localhost:8090.
+    environment.APP_URL = "https://beszel.joels-netflix.com";
   };
 
   # QEMU support for building pi-box images on this x86 host.
