@@ -15,6 +15,11 @@
     };
     nixarr.url = "github:rasmus-kirk/nixarr";
     agenix.url = "github:ryantm/agenix";
+    # Vimium-style keyboard navigation for the whole desktop
+    neru = {
+      url = "github:y3owk1n/neru";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # live tree of pending systemd units on the boot console (https://codeberg.org/wvhulle/bootvine)
     bootvine = {
       url = "git+https://codeberg.org/wvhulle/bootvine";
@@ -168,6 +173,7 @@
             ./modules/nixos-base.nix
             ./modules/nixos-core-desktop.nix
             ./modules/nixos-extended-desktop.nix
+            ./modules/nixos-neru.nix
             ./modules/nixos-sandbox.nix
             ./hosts/worker207/configuration.nix
           ];

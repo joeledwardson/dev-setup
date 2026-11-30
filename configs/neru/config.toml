@@ -1,0 +1,24 @@
+# Neru — Vimium-style keyboard navigation for the whole desktop.
+# https://github.com/y3owk1n/neru
+# Full reference: https://github.com/y3owk1n/neru/blob/main/docs/reference/configuration.md
+#
+# Modes are NOT bound here. We run Neru without the broad `input` group (see
+# modules/nixos-neru.nix), so its own evdev `[hotkeys]` are inert on Wayland.
+# The modes are bound as Hyprland SUPER chords in configs/hypr/hyprland.lua.
+# A `[hotkeys]` table here would be silently ignored on this host.
+#
+# Reload after editing:  neru config reload
+
+[hints]
+# Which capture strategy labels clickable elements. The default `axtree` walks
+# the accessibility tree — great for native GTK apps, but it returned zero
+# hints on Chromium/Electron (Brave) on this box. The pixel-based strategies
+# work everywhere:
+#   contour  - edges/contours of buttons, icons and text (fast, ~90 hints)
+#   segment  - every word + every control, so every link is reachable (~185)
+#   vision   - tesseract OCR + shapes, gives searchable text (~107, slowest)
+strategy = "contour"
+
+# Alternate hands between the keys of a multi-key label (`jk` -> `ah`), so a
+# two-key label is typed with both hands instead of two fingers on one hand.
+label_alternation = "halves"
