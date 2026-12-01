@@ -217,6 +217,7 @@ in {
     nix-index
     nix-inspect
     nh # nh search is REALLY helpful to replace to replace https://search.nixos.org/packages
+    pkgs-unstable.nixd # Nix LSP for Zed; its extension only finds servers on PATH
     inputs.agenix.packages.${pkgs.system}.default # agenix CLI
 
     ### disk management

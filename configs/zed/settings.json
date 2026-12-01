@@ -7,6 +7,11 @@
     "git-firefly": true,
     "nix": true
   },
+  "languages": {
+    "Nix": {
+      "language_servers": ["nixd", "!nil"]
+    }
+  },
   "ssh_connections": [
     {
       "host": "worker207",
