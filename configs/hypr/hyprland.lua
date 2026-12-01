@@ -230,7 +230,9 @@ hl.bind(mainMod .. '+T', hl.dsp.window.float())
 -- Firefox gets the same treatment: told it's fullscreen, it hides the URL bar
 -- and sidebar; internal-only keeps both visible while filling the monitor.
 -- Every other app keeps the normal toggle.
-hl.bind(mainMod .. '+F', function()
+-- On SUPER+Z, matching tmux's zoom (prefix z) and Vim's zz, so "make this fill
+-- the screen" is one key across the desktop and the terminal.
+hl.bind(mainMod .. '+Z', function()
   local active = hl.get_active_window()
   if active and (active.class == 'brave-browser' or active.class == 'firefox') then
     if active.fullscreen ~= 0 then
@@ -340,11 +342,14 @@ hl.bind('XF86AudioPrev', hl.dsp.exec_cmd 'playerctl previous', { locked = true }
 -- environment.systemPackages. All chords below are free of the SUPER bindings
 -- above.
 --   hints          = click any element by label   (Vimium's "f")
+--     SUPER+F        hint and left-click in one step (--action left_click)
+--     SUPER+SHIFT+F  hint only; Shift+L or Shift+R then picks the click type
 --   recursive_grid = narrow a 3x3 grid key-by-key until the cursor lands
 --   grid           = jump by row + column label
 --   scroll         = j/k, d/u, gg/G reading
 --   vim            = move over and edit on-screen text
-hl.bind(mainMod .. '+SHIFT+space', hl.dsp.exec_cmd('neru hints'))
+hl.bind(mainMod .. '+F', hl.dsp.exec_cmd('neru hints --action left_click'))
+hl.bind(mainMod .. '+SHIFT+F', hl.dsp.exec_cmd('neru hints'))
 hl.bind(mainMod .. '+d', hl.dsp.exec_cmd('neru recursive_grid'))
 hl.bind(mainMod .. '+SHIFT+d', hl.dsp.exec_cmd('neru grid'))
 hl.bind(mainMod .. '+m', hl.dsp.exec_cmd('neru scroll'))
