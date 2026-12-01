@@ -25,7 +25,14 @@ let
     '';
   });
   # the desktop build reuses the daemon's npm-deps FOD, so it needs the same hash fix
-  paseoDesktop = paseoPackages.desktop.override { paseo = paseoWithDeps; };
+  paseoDesktop = (paseoPackages.desktop.override { paseo = paseoWithDeps; }).overrideAttrs (old: {
+    # Same reason as the daemon, but here it breaks the renderer outright: the electron
+    # export bundles the web UI against unpatched deps, and the app dies on first render
+    # with a minified React error #130 (undefined element type). Upstream issue #7673.
+    preBuild = (old.preBuild or "") + ''
+      npm run postinstall
+    '';
+  });
   # Plugins are loaded as "directory" sources from /etc/paseo/plugins/<id>.
   # The daemon compiles their TypeScript itself, but never runs a manifest "build" step
   # or installs npm dependencies for a directory source, so any node_modules come from here.
