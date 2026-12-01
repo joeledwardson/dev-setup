@@ -1,8 +1,9 @@
 # paseo daemon and its web UI, run as <user>, at https://<hostName> via caddy (needs tailnet-caddy.nix for the cert)
 # without caddy enabled the vhost is inert: use hostName "localhost" and open http://localhost:<port>
 # login: add a direct connection to the web UI's own URL, password from `sudo cat /run/agenix/paseo-env`
+# desktop = true also installs the Electron desktop app; only useful on hosts with a graphical session
 # the official Paseo flake supplies the version-matched server and CLI
-{ hostName, port, user }:
+{ hostName, port, user, desktop ? false }:
 { pkgs, config, inputs, ... }:
 
 let
@@ -23,6 +24,8 @@ let
       npm run postinstall
     '';
   });
+  # the desktop build reuses the daemon's npm-deps FOD, so it needs the same hash fix
+  paseoDesktop = paseoPackages.desktop.override { paseo = paseoWithDeps; };
   # Plugins are loaded as "directory" sources from /etc/paseo/plugins/<id>.
   # The daemon compiles their TypeScript itself, but never runs a manifest "build" step
   # or installs npm dependencies for a directory source, so any node_modules come from here.
@@ -109,7 +112,7 @@ in {
   # holds PASEO_PASSWORD, needed by every web, phone or CLI client
   age.secrets.paseo-env.file = ../secrets/paseo-env.age;
 
-  environment.systemPackages = [ paseo ];
+  environment.systemPackages = [ paseo ] ++ pkgs.lib.optional desktop paseoDesktop;
 
   systemd.services.paseo = {
     description = "paseo daemon and web UI";

@@ -23,7 +23,7 @@ in
     })
     # port from 9000 + crc32("paseo") % 900
     # no caddy here: open http://localhost:9810 directly, browsers treat localhost as secure
-    (import ../../modules/paseo.nix { hostName = "localhost"; port = 9810; user = "joelyboy"; })
+    (import ../../modules/paseo.nix { hostName = "localhost"; port = 9810; user = "joelyboy"; desktop = true; })
   ];
 
   # Build pi-box locally using QEMU to run ARM64 build steps.
