@@ -13,6 +13,7 @@ let
   user-keys = import ../../secrets/user-keys.nix;
 in
 {
+  services.tailscale.enable = false;
   imports = [
     # Include the results of the hardware scan.
     ./hardware-configuration.nix

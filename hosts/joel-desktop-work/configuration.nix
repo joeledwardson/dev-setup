@@ -17,6 +17,7 @@ in
   imports = [
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
+    ./matrix-work.nix
     (import ../../modules/nixos-secrets.nix {
       owner = "joelyboy";
       enableGcal = true;
@@ -117,6 +118,7 @@ in
   services.bootvine.enable = true;
 
   networking.hostName = "joel-desktop-work"; # Define your hostname.
+  services.tailscale.enable = false;
   my.ssh.defaultUser = "joelyboy";
 
   programs.obs-studio = {
