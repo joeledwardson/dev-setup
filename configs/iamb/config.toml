@@ -1,6 +1,12 @@
-[profiles."jollof-example"]
+default_profile = "home"
+
+[profiles.home]
 url = "https://matrix.joels-netflix.com"
 user_id = "@jollof:jollof.chat"
+
+[profiles.work]
+url = "https://joel-desktop-work.joels-netflix.com"
+user_id = "@jollof:joel-desktop-work.joels-netflix.com"
 
 [settings.notifications]
 enabled = true
