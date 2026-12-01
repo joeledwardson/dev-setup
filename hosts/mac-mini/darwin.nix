@@ -50,7 +50,18 @@ in
       KbdInteractiveAuthentication no
     '';
   };
-  services.tailscale.enable = false;
+  # TODO: Disable Tailscale once the work Matrix setup replaces this workflow.
+  services.tailscale.enable = true;
+  # nix-darwin has no extraSetFlags option. Retry until tailscaled is ready.
+  # explicit =false, prefs persist so dropping --ssh would leave it on
+  launchd.daemons.tailscale-ssh = {
+    command = "${config.services.tailscale.package}/bin/tailscale set --ssh=false";
+    serviceConfig = {
+      RunAtLoad = true;
+      KeepAlive.SuccessfulExit = false;
+      ThrottleInterval = 30;
+    };
+  };
 
   age.secrets.mautrix-imessage-config = {
     file = ../../secrets/mautrix-imessage-config.age;
