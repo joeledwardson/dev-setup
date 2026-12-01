@@ -73,5 +73,5 @@ fi
 
 # start recording session
 hyprwhspr-rs record toggle
-notif_id=$(notify-send -p -t 0 -u critical "🔴 recording…" "super+alt+r to stop")
+notif_id=$(notify-send -p -t 0 -u critical "🎤 dictating…" "super+u to stop")
 printf '%s\n' "$notif_id" >"$NOTIF_ID_FILE"

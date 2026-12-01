@@ -124,11 +124,23 @@ window#waybar {
 }
 #custom-hyprwhspr.active {
     color: #ffffff;
-    background: #e01b24;          /* solid red pill while recording */
+    background: #7aa2f7;          /* blue pill while the mic is live */
     padding: 0 10px;
     border-radius: 10px;
-    animation: hyprwhspr-blink 1s steps(2) infinite;
+    animation: indicator-blink 1s steps(2) infinite;
 }
-@keyframes hyprwhspr-blink {
+
+/* Screen recording indicator (record-status.sh, driven by the Super+X menu) */
+#custom-screenrecord.idle {
+    color: #555;
+}
+#custom-screenrecord.recording {
+    color: #ffffff;
+    background: #e01b24;          /* solid red pill while capturing video */
+    padding: 0 10px;
+    border-radius: 10px;
+    animation: indicator-blink 1s steps(2) infinite;
+}
+@keyframes indicator-blink {
     50% { opacity: 0.4; }
 }

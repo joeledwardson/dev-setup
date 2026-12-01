@@ -118,5 +118,12 @@
     "interval": 1,
     "tooltip": true,
     "on-click": "hyprwhspr-rs record toggle"
+  },
+
+  "custom/screenrecord": {
+    "exec": "$HOME/.config/hypr/scripts/record-status.sh",
+    "return-type": "json",
+    "interval": 1,
+    "tooltip": true
   }
 }
