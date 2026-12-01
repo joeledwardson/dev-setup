@@ -91,7 +91,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "if [ -f '/home/claude/.paseo/plugin-data/follow-up/agent-hook.mjs' ]; then node '/home/claude/.paseo/plugin-data/follow-up/agent-hook.mjs'; fi # paseo-follow-up-hook",
+            "command": "if [ -f \"$HOME/.paseo/plugin-data/follow-up/agent-hook.mjs\" ]; then node \"$HOME/.paseo/plugin-data/follow-up/agent-hook.mjs\"; fi # paseo-follow-up-hook",
             "timeout": 10
           }
         ]
@@ -102,7 +102,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "if [ -f '/home/claude/.paseo/plugin-data/follow-up/agent-hook.mjs' ]; then node '/home/claude/.paseo/plugin-data/follow-up/agent-hook.mjs'; fi # paseo-follow-up-hook",
+            "command": "if [ -f \"$HOME/.paseo/plugin-data/follow-up/agent-hook.mjs\" ]; then node \"$HOME/.paseo/plugin-data/follow-up/agent-hook.mjs\"; fi # paseo-follow-up-hook",
             "timeout": 10
           }
         ]
@@ -113,7 +113,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "if [ -f '/home/claude/.paseo/plugin-data/follow-up/agent-hook.mjs' ]; then node '/home/claude/.paseo/plugin-data/follow-up/agent-hook.mjs'; fi # paseo-follow-up-hook",
+            "command": "if [ -f \"$HOME/.paseo/plugin-data/follow-up/agent-hook.mjs\" ]; then node \"$HOME/.paseo/plugin-data/follow-up/agent-hook.mjs\"; fi # paseo-follow-up-hook",
             "timeout": 10
           }
         ]
@@ -124,7 +124,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "if [ -f '/home/claude/.paseo/plugin-data/follow-up/agent-hook.mjs' ]; then node '/home/claude/.paseo/plugin-data/follow-up/agent-hook.mjs'; fi # paseo-follow-up-hook",
+            "command": "if [ -f \"$HOME/.paseo/plugin-data/follow-up/agent-hook.mjs\" ]; then node \"$HOME/.paseo/plugin-data/follow-up/agent-hook.mjs\"; fi # paseo-follow-up-hook",
             "timeout": 10
           }
         ]

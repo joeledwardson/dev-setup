@@ -449,7 +449,7 @@ add-zsh-hook preexec tmux_preexec
 add-zsh-hook precmd tmux_precmd
 
 # bun completions
-[ -s "/home/claude/.bun/_bun" ] && source "/home/claude/.bun/_bun"
+[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
 if [ -e "$HOME"/.nix-profile/etc/profile.d/nix.sh ]; then
     source "$HOME"/.nix-profile/etc/profile.d/nix.sh
 fi
@@ -478,7 +478,7 @@ if [[ "$IS_SANDBOX_MACHINE" == "1" ]]; then
 fi
 
 # Turso (keeps adding it it's really annoying so i'm leaving it...)
-export PATH="$PATH:/home/claude/.turso"
+export PATH="$PATH:$HOME/.turso"
 
 if [[ -n "$ZSH_DEBUGRC" ]]; then
     zprof
