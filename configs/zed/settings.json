@@ -47,11 +47,16 @@
       "type": "registry"
     },
     "claude-acp": {
+      "default_config_options": {
+        "mode": "bypassPermissions"
+      },
       "type": "registry"
     },
     "opencode": {
       "default_config_options": {
-        "model": "opencode-go/deepseek-v4-pro"
+        "effort": "high",
+        "mode": "plan",
+        "model": "ollama-cloud/deepseek-v4.1-flash"
       },
       "type": "registry"
     }
