@@ -129,7 +129,29 @@ in
   # add VM support
   environment.systemPackages = with pkgs; [
     vagrant
+    thunderbird # email client (trial: this host only)
+
+    # Mailspring (trial): Electron app, so force native Wayland + gnome-keyring
+    # the way element/obsidian are handled; the .deb has no commandLineArgs knob.
+    (symlinkJoin {
+      name = "mailspring";
+      paths = [ mailspring ];
+      nativeBuildInputs = [ makeWrapper ];
+      postBuild = ''
+        wrapProgram $out/bin/mailspring \
+          --add-flags "--ozone-platform-hint=auto" \
+          --add-flags "--password-store=gnome-libsecret"
+      '';
+    })
   ];
+
+  # declarative flatpak (nix-flatpak): Aerion email client trial, this host only
+  services.flatpak = {
+    enable = true;
+    packages = [
+      { appId = "io.github.hkdb.Aerion"; origin = "flathub"; }
+    ];
+  };
   virtualisation = {
     libvirtd = {
       enable = true;

@@ -25,6 +25,8 @@
       url = "git+https://codeberg.org/wvhulle/bootvine";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # declarative flatpak package management (services.flatpak.packages / .remotes)
+    nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=v0.8.0";
   };
 
   # inputs are resolved to flakes.
@@ -126,6 +128,7 @@
           modules = [
             inputs.agenix.nixosModules.default
             inputs.bootvine.nixosModules.default
+            inputs.nix-flatpak.nixosModules.nix-flatpak
             ./modules/nixos-beszel-agent.nix
             ./modules/nixos-base.nix
             ./modules/nixos-core-desktop.nix
