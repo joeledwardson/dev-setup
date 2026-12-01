@@ -13,7 +13,8 @@ let
   user-keys = import ../../secrets/user-keys.nix;
 in
 {
-  services.tailscale.enable = false;
+  # TODO: Disable Tailscale once the work Matrix setup replaces this workflow.
+  services.tailscale.enable = true;
   imports = [
     # Include the results of the hardware scan.
     ./hardware-configuration.nix

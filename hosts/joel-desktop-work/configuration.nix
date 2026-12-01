@@ -118,7 +118,8 @@ in
   services.bootvine.enable = true;
 
   networking.hostName = "joel-desktop-work"; # Define your hostname.
-  services.tailscale.enable = false;
+  # TODO: Disable Tailscale once the work Matrix setup replaces this workflow.
+  services.tailscale.enable = true;
   my.ssh.defaultUser = "joelyboy";
 
   programs.obs-studio = {
