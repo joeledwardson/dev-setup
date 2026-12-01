@@ -7,7 +7,6 @@
       "Read",
       "Glob",
       "Grep",
-      "Find",
       "Bash(ls:*)",
       "Bash(pwd)",
       "Bash(grep:*)",
