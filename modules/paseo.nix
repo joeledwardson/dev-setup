@@ -7,11 +7,16 @@
 
 let
   nodejs = pkgs.nodejs_22;
-  upstream = inputs.paseo.packages.${pkgs.stdenv.hostPlatform.system}.paseo;
-  # 0.17.5 ships a mismatched npm dependency hash. Later releases use their own hash.
-  paseoWithDeps = if upstream.version == "0.17.5" then upstream.override {
-    npmDepsHash = "sha256-B2hX/4xDGTtFC2LBRL/0US3YERfM/cDXvu8cjztpsd8=";
-  } else upstream;
+  paseoPackages = inputs.paseo.packages.${pkgs.stdenv.hostPlatform.system};
+  upstream = paseoPackages.paseo;
+  # v0.18.2 ships nix/npm-deps.hash = sha256-34bUBmRm…, but the npm deps of the
+  # lockfile in that same tag fetch as sha256-vrmauZ6d…, so the fixed-output build
+  # fails with a hash mismatch before anything compiles. Pin the real hash and bump
+  # it with the version (set it to pkgs.lib.fakeHash to read the new one).
+  paseoWithDeps =
+    if upstream.version == "0.18.2" then
+      upstream.override { npmDepsHash = "sha256-vrmauZ6dprc1M88FePLIvVT6FhgnmS9HjHGzPcCypyk="; }
+    else upstream;
   paseo = paseoWithDeps.overrideAttrs (old: {
     # Paseo's Nix build skips postinstall, which patches bottom-sheet before bundling the web UI.
     preBuild = (old.preBuild or "") + ''
