@@ -33,6 +33,7 @@ in
     hyprshot # screenshotting tool
     grim # Screenshot utility
     slurp # Region selection tool
+    wf-recorder # screen recording, driven by the Super+X menu (screenshot.sh)
     wl-clipboard # Command-line copy/paste utilities
     brightnessctl # backlight control (used in hyprland.conf keybinds)
     swayosd # OSD popups for volume/brightness/caps (used in hyprland.conf keybinds)
