@@ -36,7 +36,7 @@
     })
     gcalcli
     aerc
-    thunderbird
+    # thunderbird comes from programs.thunderbird below
 
     ### productivity
     libreoffice
@@ -145,6 +145,24 @@
       # streaming-server's glance page watches for a new version.
       "wasd@thepreviousone" = {
         installation_mode = "blocked";
+      };
+    };
+  };
+
+  # per-account new-mail alerts: Thunderbird's own are global-only, so NTFNTF takes over.
+  # which accounts/folders alert is set in NTFNTF's options (its storage, not declarable)
+  programs.thunderbird = {
+    enable = true;
+    preferences = {
+      "mail.biff.show_alert" = false;
+      "mail.biff.play_sound" = false;
+    };
+    preferencesStatus = "user"; # module default "locked" greys these out in Settings
+    policies.ExtensionSettings = {
+      # NTFNTF - per-account / per-folder notifications
+      "ntfntf@dan-sullivan.co.uk" = {
+        installation_mode = "normal_installed";
+        install_url = "https://addons.thunderbird.net/thunderbird/downloads/latest/ntfntf/latest.xpi";
       };
     };
   };

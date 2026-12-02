@@ -1,1 +1,9 @@
-[]
+[
+  { "key": "ctrl+shift+p", "command": "command-center.toggle" },
+  { "key": "alt+[", "command": "workspace.navigate.relative", "args": { "delta": -1 } },
+  { "key": "alt+]", "command": "workspace.navigate.relative", "args": { "delta": 1 } },
+  { "key": "ctrl+[", "command": "-workspace.navigate.relative" },
+  { "key": "ctrl+]", "command": "-workspace.navigate.relative" },
+  { "key": "ctrl+`", "command": "workspace.terminal.new" },
+  { "key": "alt+z", "command": "view.toggle.focus" }
+]

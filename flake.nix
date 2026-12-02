@@ -57,7 +57,7 @@
     in {
       nixosConfigurations = {
         # work laptop
-        "degen-work" = nixpkgs.lib.nixosSystem {
+        "joel-degen-laptop" = nixpkgs.lib.nixosSystem {
           system = x86System;
           specialArgs = mkArgs x86System;
           modules = [
@@ -68,8 +68,9 @@
             ./modules/nixos-core-desktop.nix
             ./modules/nixos-extended-desktop.nix
             ./modules/nixos-dictation.nix
-            ./hosts/degen-work/configuration.nix
+            ./hosts/joel-degen-laptop/configuration.nix
             ./modules/nixos-netbird.nix
+            ./modules/nixos-work.nix
             # laptop keyboard
             (import ./modules/nixos-keyd.nix {
               keyboardIds = [ "0001:0001:09650417" ];
@@ -134,6 +135,7 @@
             ./modules/nixos-dictation.nix
             ./hosts/joel-desktop-work/configuration.nix
             ./modules/nixos-netbird.nix
+            ./modules/nixos-work.nix
           ];
         };
 
@@ -177,6 +179,7 @@
             ./modules/nixos-neru.nix
             ./modules/nixos-sandbox.nix
             ./hosts/worker207/configuration.nix
+            ./modules/nixos-work.nix
           ];
         };
 
@@ -197,7 +200,7 @@
             inputs.agenix.darwinModules.default
             ./modules/darwin-beszel-agent.nix
             ./modules/nixos-sandbox.nix
-            ./hosts/mac-mini/darwin.nix
+            ./hosts/joels-mac-mini/darwin.nix
           ];
         };
       };

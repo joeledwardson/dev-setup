@@ -13,8 +13,6 @@ let
   user-keys = import ../../secrets/user-keys.nix;
 in
 {
-  # TODO: Disable Tailscale once the work Matrix setup replaces this workflow.
-  services.tailscale.enable = true;
   imports = [
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
@@ -53,7 +51,7 @@ in
   services.bootvine.enable = true;
 
   # Define your hostname.
-  networking.hostName = "degen-work";
+  networking.hostName = "joel-degen-laptop";
   my.ssh.defaultUser = "jollof";
 
   # =======================================

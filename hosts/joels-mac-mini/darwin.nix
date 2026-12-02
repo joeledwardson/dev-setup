@@ -24,6 +24,7 @@ in
   # mautrix-imessage still links libolm.
   nixpkgs.config.permittedInsecurePackages = [ "olm-3.2.16" ];
   networking.hostName = "joels-mac-mini";
+  networking.computerName = "joels-mac-mini";
   system.primaryUser = user;
 
   # LAN fallback if Tailscale is unavailable. From a source machine, use:
@@ -51,6 +52,7 @@ in
     '';
   };
   # TODO: Disable Tailscale once the work Matrix setup replaces this workflow.
+  # Known gap: no work-LAN hostnames here (nixos-work.nix has them), so without Tailscale use IPs.
   services.tailscale.enable = true;
   # nix-darwin has no extraSetFlags option. Retry until tailscaled is ready.
   # explicit =false, prefs persist so dropping --ssh would leave it on

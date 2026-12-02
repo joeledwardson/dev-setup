@@ -87,7 +87,6 @@ in
   ];
 
   services.tailscale.extraUpFlags = [ "--advertise-tags=tag:sandbox" ];
-  services.tailscale.enable = true;
   services.tailscale.permitCertUid = "claude";
   # Delegate `tailscale serve` to the claude user so it runs without sudo
   services.tailscale.extraSetFlags = [ "--operator=claude" ];

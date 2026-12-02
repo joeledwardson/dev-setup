@@ -3,7 +3,7 @@ rec {
   trustedUsers = {
     joel-desktop-work = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAIm7/77CZ8q2Z2sJWfVsq4eHw8hl4NIrKoQuO/yZu1i JOLLOF-MINTY-TANK";
     jollof-home = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHr7NSDwOlroPwUmg8ybDLhFkMCaRBadhRU6RycfA9bD jollof@jollof-home";
-    degen-work = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPjI2wsG7L8Qombz/26A8Ep+63Tf2Z6ojksByP2TzXfk jollof@degen-work";
+    joel-degen-laptop = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPjI2wsG7L8Qombz/26A8Ep+63Tf2Z6ojksByP2TzXfk jollof@degen-work";
     degen-home = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILIQKcFkU6/dc1+vQ6NqqWqVMLVSKTJLJhX/3d3fO+Di jollof@degen-home";
     # joels-mac-mini: jollof has no keypair
   };
