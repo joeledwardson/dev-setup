@@ -62,6 +62,10 @@
     # paseo daemon config. The daemon resolves the symlink before writing, so UI edits
     # land in this repo file. Plugin paths are /etc/paseo/plugins/<id>, built by modules/paseo.nix.
     ~/.paseo/config.json: ./configs/paseo/config.json
+    # keybindings plugin bindings. The plugin writes by renaming a temp file over the old one,
+    # which replaces this symlink, so edit the repo file and re-run `task dotbot:run` after
+    # changing bindings in the app.
+    ~/.paseo/keybindings.json: ./configs/paseo/keybindings.json
     # plugin settings (e.g. better-paseo's). Paseo saves them by renaming a temp file over the
     # old one, which would replace a symlinked file, so the whole folder is linked instead.
     ~/.paseo/plugin-settings: ./configs/paseo/plugin-settings

@@ -94,6 +94,17 @@ let
     rev = "a97ad43562d168fc1613f94906ad19fcf2c72f87";
     hash = "sha256-gWcI5uRJUeVvAaxr9pMJthPbAWjsbAonMGQk2gwDxL4=";
   };
+  # Keybindings, https://paseo.sh/plugins/lmgarret/keybindings
+  # Ships plain TypeScript with no runtime dependencies and no build step, so the unpacked npm
+  # artifact is the whole plugin. It supplies ~/.paseo/keybindings.json (see install.conf.yaml).
+  keybindingsTarball = pkgs.fetchurl {
+    url = "https://registry.npmjs.org/@lmgarret/paseo-keybindings/-/paseo-keybindings-0.4.0.tgz";
+    hash = "sha256-Cnl4vwvZF/sSlp3yY+sgo2E9Nv65VgRVoTUd4u5JPyg=";
+  };
+  keybindingsPlugin = pkgs.runCommand "paseo-plugin-keybindings-0.4.0" { } ''
+    mkdir -p $out
+    tar -xzf ${keybindingsTarball} -C $out --strip-components=1
+  '';
   betterPaseoPlugin = pkgs.stdenv.mkDerivation {
     pname = "paseo-plugin-better-paseo";
     version = "1.7.0";
@@ -115,6 +126,7 @@ in {
   environment.etc."paseo/plugins/follow-up".source = followUpPlugin;
   environment.etc."paseo/plugins/host-monitor".source = hostMonitorPlugin;
   environment.etc."paseo/plugins/better-paseo".source = betterPaseoPlugin;
+  environment.etc."paseo/plugins/keybindings".source = keybindingsPlugin;
 
   # holds PASEO_PASSWORD, needed by every web, phone or CLI client
   age.secrets.paseo-env.file = ../secrets/paseo-env.age;

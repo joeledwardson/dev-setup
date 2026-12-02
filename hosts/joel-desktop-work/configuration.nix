@@ -141,15 +141,31 @@ in
         wrapProgram $out/bin/mailspring \
           --add-flags "--ozone-platform-hint=auto" \
           --add-flags "--password-store=gnome-libsecret"
+
+        # the packaged .desktop launches the *unwrapped* binary (no keyring flag),
+        # so app-menu launches hit Mailspring's "Password Management Error".
+        # repoint it at this wrapper so the launcher passes the flag too.
+        desktop=$out/share/applications/Mailspring.desktop
+        cp --remove-destination "${mailspring}/share/applications/Mailspring.desktop" "$desktop"
+        substituteInPlace "$desktop" \
+          --replace-fail "Exec=${mailspring}/bin/mailspring" "Exec=$out/bin/mailspring"
       '';
     })
   ];
 
-  # declarative flatpak (nix-flatpak): Aerion email client trial, this host only
+  # declarative flatpak (nix-flatpak): email clients, this host only
   services.flatpak = {
     enable = true;
     packages = [
       { appId = "io.github.hkdb.Aerion"; origin = "flathub"; }
+      # Sealwax (official Flatpak). The flatpakref carries the repo URL + GPG key,
+      # so no separate remote declaration is needed. Pinned to v1.6.5; bump the
+      # version and sha256 together (the hash is of the .flatpakref file itself).
+      {
+        appId = "io.github.pixdevsapps.Sealwax";
+        flatpakref = "https://github.com/PixDevsApps/sealwax/releases/download/v1.6.5/io.github.pixdevsapps.Sealwax.flatpakref";
+        sha256 = "sha256-Tri2kLsz5g2Oui1oaAWpl01xs6W0sc4VntrasinyyRc=";
+      }
     ];
   };
   virtualisation = {

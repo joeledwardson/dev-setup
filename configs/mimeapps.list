@@ -10,6 +10,10 @@ application/x-extension-shtml=firefox.desktop;
 application/xhtml+xml=firefox.desktop;
 application/x-extension-xhtml=firefox.desktop;
 application/x-extension-xht=firefox.desktop;
+x-scheme-handler/mailto=userapp-Thunderbird-3RMQZ3.desktop;
+x-scheme-handler/mid=userapp-Thunderbird-3RMQZ3.desktop;
+message/rfc822=userapp-Thunderbird-3RMQZ3.desktop;
+x-scheme-handler/net.thunderbird=userapp-Thunderbird-183RZ3.desktop;
 
 [Default Applications]
 image/jpeg=gimp.desktop
@@ -41,3 +45,7 @@ application/x-extension-xht=firefox.desktop
 x-scheme-handler/codeg=codeg-handler.desktop
 x-scheme-handler/t3code=com.t3tools.T3Code.desktop
 x-scheme-handler/mailspring=Mailspring.desktop
+x-scheme-handler/mailto=userapp-Thunderbird-3RMQZ3.desktop
+x-scheme-handler/mid=userapp-Thunderbird-3RMQZ3.desktop
+message/rfc822=userapp-Thunderbird-3RMQZ3.desktop
+x-scheme-handler/net.thunderbird=userapp-Thunderbird-183RZ3.desktop

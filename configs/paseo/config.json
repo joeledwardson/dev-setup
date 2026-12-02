@@ -37,6 +37,11 @@
       "source": "directory",
       "path": "/etc/paseo/plugins/better-paseo",
       "enabled": true
+    },
+    "keybindings": {
+      "source": "directory",
+      "path": "/etc/paseo/plugins/keybindings",
+      "enabled": true
     }
   }
 }
