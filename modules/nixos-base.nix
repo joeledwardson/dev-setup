@@ -155,9 +155,8 @@ in {
   # udisks service is required for udiskie to run properly in hyprland tray
   services.udisks2.enable = true;
 
-  # Enable tailscale at startup
+  # Keep Tailscale SSH off; hosts use OpenSSH and keys from secrets/user-keys.nix.
   services.tailscale = {
-    enable = true;
     # tailscale ssh off, openssh + keys in secrets/user-keys.nix instead
     # (explicit =false, prefs persist so dropping --ssh would leave it on)
     extraSetFlags = [ "--ssh=false" ];

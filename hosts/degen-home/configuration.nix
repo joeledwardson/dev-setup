@@ -27,6 +27,7 @@ in
   ];
 
   services.tailscale.extraUpFlags = [ "--advertise-tags=tag:trusted" ];
+  services.tailscale.enable = true;
 
   # boot configuration
   boot.loader = {

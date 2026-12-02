@@ -42,6 +42,7 @@ in {
   nix.settings.trusted-users = [ "root" "claude" ];
 
   services.tailscale.extraUpFlags = [ "--advertise-tags=tag:sandbox" ];
+  services.tailscale.enable = true;
 
   # kitty terminal support for SSH
   environment.systemPackages = [ pkgs.kitty.terminfo ];

@@ -80,6 +80,7 @@ in {
 
   # Advertised tags are configured through tailscale up, not tailscale set.
   services.tailscale.extraUpFlags = [ "--advertise-tags=tag:sandbox" ];
+  services.tailscale.enable = true;
   services.tailscale.permitCertUid = "claude";
   services.tailscale.extraSetFlags = [ "--operator=claude" ];
 
