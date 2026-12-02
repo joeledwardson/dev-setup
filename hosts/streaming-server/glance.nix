@@ -95,6 +95,22 @@
                     <p class="size-h6">{{ .JSON.String "results.0.release_notes.en-US" }}</p>
                   '';
                 }
+                {
+                  # Go telegram bridge + unified mautrix modules; once merged, telegram double
+                  # puppeting matches the other bridges (ADR-011). Targets 27.05, our modules are on 26.05
+                  type = "custom-api";
+                  title = "mautrix nixpkgs PR";
+                  title-url = "https://github.com/NixOS/nixpkgs/pull/581772";
+                  cache = "1d";
+                  url = "https://api.github.com/repos/NixOS/nixpkgs/pulls/581772";
+                  template = ''
+                    <div class="flex justify-between">
+                      <span class="color-highlight">{{ if .JSON.Bool "merged" }}merged{{ else }}{{ .JSON.String "state" }}{{ end }}</span>
+                      <span {{ .JSON.String "updated_at" | parseTime "RFC3339" | toRelativeTime }}></span>
+                    </div>
+                    <p class="size-h6">{{ .JSON.String "title" }}</p>
+                  '';
+                }
               ];
             }
           ];

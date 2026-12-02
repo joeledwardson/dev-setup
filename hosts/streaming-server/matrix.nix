@@ -15,11 +15,7 @@ in {
       registration_shared_secret_path =
         config.age.secrets.matrix-registration.path;
       # Double puppeting syncs read receipts as @jollof; see ADR-011.
-      app_service_config_files =
-        [
-          config.age.secrets.matrix-doublepuppet.path
-          config.age.secrets.mautrix-imessage-registration.path
-        ];
+      app_service_config_files = [ config.age.secrets.matrix-doublepuppet.path ];
       database.name = "sqlite3";
       listeners = [{
         port = 8008;
@@ -136,15 +132,7 @@ in {
   # Systemd reads this env file as root; bridge users do not need access.
   age.secrets.matrix-doublepuppet-env.file =
     ../../secrets/matrix-doublepuppet-env.age;
-  age.secrets.mautrix-imessage-registration = {
-    file = ../../secrets/mautrix-imessage-registration.age;
-    owner = "matrix-synapse";
-  };
 
-  # Restart Synapse when appservice registrations change.
-  systemd.services.matrix-synapse.restartTriggers =
-    [
-      ../../secrets/matrix-doublepuppet.age
-      ../../secrets/mautrix-imessage-registration.age
-    ];
+  # Restart Synapse when the appservice registration changes.
+  systemd.services.matrix-synapse.restartTriggers = [ ../../secrets/matrix-doublepuppet.age ];
 }

@@ -52,8 +52,10 @@ in
   "matrix-doublepuppet.age".publicKeys = allKeys;
   # DOUBLEPUPPET_AS_TOKEN=<same as_token> for the Go bridges.
   "matrix-doublepuppet-env.age".publicKeys = allKeys;
+  # copy of matrix-doublepuppet.age for the work server: same tokens, regex '@jollof:work\.jollof\.chat'
+  "matrix-doublepuppet-work.age".publicKeys = allKeys;
 
-  # imessage bridge on macos, configured for bluebubbles (use same password as mac app) and dest => streaming-server
+  # imessage bridge on macos, configured for bluebubbles (use same password as mac app) and dest => joel-desktop-work (work.jollof.chat)
   # NOTE: if synapse host URL changes, must be changed in this file
   "mautrix-imessage-config.age".publicKeys = allKeys;
   # The registration URL points back to the Mac bridge, not the homeserver.

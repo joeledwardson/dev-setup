@@ -8,9 +8,7 @@
 { selfDnsNames ? [ ] }:
 { pkgs, lib, config, ... }:
 
-let
-  zone = "joels-netflix.com";
-in {
+{
   # holds CF_API_TOKEN (zone read + DNS edit). systemd reads it as root, so caddy doesn't need to own it
   age.secrets.caddy-cloudflare-env.file = ../secrets/caddy-cloudflare-env.age;
 
@@ -33,28 +31,14 @@ in {
     wantedBy = [ "multi-user.target" ];
     after = [ "tailscaled.service" "network-online.target" ];
     wants = [ "network-online.target" ];
-    path = [ config.services.tailscale.package pkgs.httpie pkgs.jq ];
-    # https://developers.cloudflare.com/api/resources/dns/subresources/records/
+    path = [ config.services.tailscale.package (pkgs.callPackage ../pkgs/cloudflare-upsert-a.nix { }) ];
     script = ''
-      api="https://api.cloudflare.com/client/v4"
-      auth="Authorization:Bearer $CF_API_TOKEN"
-
       # fails until tailscale is logged in, Restart below retries
       tailscaleIp=$(tailscale ip -4)
 
-      zoneId=$(http --check-status --ignore-stdin GET "$api/zones" name==${zone} "$auth" | jq -r '.result[0].id')
-
+      # not proxied: cloudflare's proxy can't reach a 100.x address
       for recordName in ${lib.concatStringsSep " " selfDnsNames}; do
-        recordId=$(http --check-status --ignore-stdin GET "$api/zones/$zoneId/dns_records" type==A name==$recordName "$auth" | jq -r '.result[0].id // empty')
-
-        # proxied=false: cloudflare's proxy can't reach a 100.x address
-        if [ -z "$recordId" ]; then
-          http --check-status --ignore-stdin POST "$api/zones/$zoneId/dns_records" "$auth" \
-            type=A name=$recordName content="$tailscaleIp" ttl:=300 proxied:=false
-        else
-          http --check-status --ignore-stdin PUT "$api/zones/$zoneId/dns_records/$recordId" "$auth" \
-            type=A name=$recordName content="$tailscaleIp" ttl:=300 proxied:=false
-        fi
+        cloudflare-upsert-a "$recordName" "$tailscaleIp"
       done
     '';
     serviceConfig = {

@@ -3,6 +3,9 @@
 let
   domain = "joel-desktop-work.joels-netflix.com";
   lanAddress = "10.144.0.15";
+  # the iMessage bridge registration's url points here, so Synapse can reach the Mac
+  macDomain = "joels-mac-mini.joels-netflix.com";
+  macLanAddress = "10.144.50.222";
   serverName = "work.jollof.chat";
 in {
   # The bridges still depend on libolm.
@@ -15,6 +18,12 @@ in {
       public_baseurl = "https://${domain}/";
       registration_shared_secret_path =
         config.age.secrets.matrix-registration.path;
+      # Double puppeting syncs read receipts as @jollof; see ADR-011.
+      app_service_config_files = [
+        config.age.secrets.matrix-doublepuppet-work.path
+        # iMessage bridge runs on the Mac mini, see hosts/joels-mac-mini/darwin.nix
+        config.age.secrets.mautrix-imessage-registration.path
+      ];
       database.name = "sqlite3";
       listeners = [{
         port = 8008;
@@ -27,7 +36,8 @@ in {
     };
   };
 
-  # Bridges copied from streaming-server/matrix.nix, without double puppeting.
+  # Bridges copied from streaming-server/matrix.nix. Telegram has no double puppeting
+  # until nixpkgs ships the Go bridge (nixpkgs PR 581772).
   services.mautrix-telegram = {
     enable = true;
     environmentFile = config.age.secrets.mautrix-telegram-env.path;
@@ -46,23 +56,27 @@ in {
 
   services.mautrix-whatsapp = {
     enable = true;
+    environmentFile = config.age.secrets.matrix-doublepuppet-env.path;
     settings = {
       homeserver = {
         address = "http://localhost:8008";
         domain = serverName;
       };
       bridge.permissions = { "@jollof:${serverName}" = "admin"; };
+      double_puppet.secrets.${serverName} = "as_token:$DOUBLEPUPPET_AS_TOKEN";
     };
   };
 
   services.mautrix-signal = {
     enable = true;
+    environmentFile = config.age.secrets.matrix-doublepuppet-env.path;
     settings = {
       homeserver = {
         address = "http://localhost:8008";
         domain = serverName;
       };
       bridge.permissions = { "@jollof:${serverName}" = "admin"; };
+      double_puppet.secrets.${serverName} = "as_token:$DOUBLEPUPPET_AS_TOKEN";
     };
   };
 
@@ -82,6 +96,7 @@ in {
 
   services.mautrix-meta.instances.facebook = {
     enable = true;
+    environmentFile = config.age.secrets.matrix-doublepuppet-env.path;
     settings = {
       homeserver = {
         address = "http://localhost:8008";
@@ -94,6 +109,7 @@ in {
         default = false;
         require = false;
       };
+      double_puppet.secrets.${serverName} = "as_token:$DOUBLEPUPPET_AS_TOKEN";
       # Catch up on messages received during downtime.
       backfill = {
         enabled = true;
@@ -113,6 +129,23 @@ in {
     file = ../../secrets/mautrix-telegram-env.age;
     owner = "mautrix-telegram";
   };
+  age.secrets.matrix-doublepuppet-work = {
+    file = ../../secrets/matrix-doublepuppet-work.age;
+    owner = "matrix-synapse";
+  };
+  # Systemd reads this env file as root; bridge users do not need access.
+  age.secrets.matrix-doublepuppet-env.file = ../../secrets/matrix-doublepuppet-env.age;
+
+  age.secrets.mautrix-imessage-registration = {
+    file = ../../secrets/mautrix-imessage-registration.age;
+    owner = "matrix-synapse";
+  };
+
+  # Restart Synapse when appservice registrations change.
+  systemd.services.matrix-synapse.restartTriggers = [
+    ../../secrets/matrix-doublepuppet-work.age
+    ../../secrets/mautrix-imessage-registration.age
+  ];
 
   age.secrets.caddy-cloudflare-env = {
     file = ../../secrets/caddy-cloudflare-env.age;
@@ -134,23 +167,14 @@ in {
   };
 
   systemd.services.work-matrix-dns = {
-    description = "Point ${domain} at the work desktop LAN address";
+    description = "Point ${domain} and ${macDomain} at their work LAN addresses";
     wantedBy = [ "multi-user.target" ];
     after = [ "network-online.target" ];
     wants = [ "network-online.target" ];
-    path = [ pkgs.httpie pkgs.jq ];
+    path = [ (pkgs.callPackage ../../pkgs/cloudflare-upsert-a.nix { }) ];
     script = ''
-      api="https://api.cloudflare.com/client/v4"
-      auth="Authorization:Bearer $CF_API_TOKEN"
-      zoneId=$(http --check-status --ignore-stdin GET "$api/zones" name==joels-netflix.com "$auth" | jq -r '.result[0].id')
-      recordId=$(http --check-status --ignore-stdin GET "$api/zones/$zoneId/dns_records" type==A name==${domain} "$auth" | jq -r '.result[0].id // empty')
-      if [ -z "$recordId" ]; then
-        http --check-status --ignore-stdin POST "$api/zones/$zoneId/dns_records" "$auth" \
-          type=A name=${domain} content=${lanAddress} ttl:=300 proxied:=false
-      else
-        http --check-status --ignore-stdin PUT "$api/zones/$zoneId/dns_records/$recordId" "$auth" \
-          type=A name=${domain} content=${lanAddress} ttl:=300 proxied:=false
-      fi
+      cloudflare-upsert-a ${domain} ${lanAddress}
+      cloudflare-upsert-a ${macDomain} ${macLanAddress}
     '';
     serviceConfig = {
       Type = "oneshot";
