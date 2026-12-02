@@ -100,6 +100,7 @@ in
   # service so its coloured connected/disconnected icon shows in Waybar on
   # login. `--hide-window` starts it minimised to the tray.
   services.tailscale.extraSetFlags = [ "--operator=jollof" ];
+  services.tailscale.enable = true;
   systemd.user.services.trayscale = {
     description = "Trayscale (Tailscale tray UI)";
     partOf = [ "graphical-session.target" ];
