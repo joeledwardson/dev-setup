@@ -16,8 +16,8 @@ in {
     wantedBy = [ "multi-user.target" ];
     after = [ "network-online.target" ];
     wants = [ "network-online.target" ];
-    # the server refuses to boot without git; npx runs packages through `sh`
-    path = [ nodejs pkgs.git pkgs.bash ];
+    # the server refuses to boot without git; npx runs packages through `sh`; git sync to a git@github.com remote needs ssh
+    path = [ nodejs pkgs.git pkgs.bash pkgs.openssh ];
     environment = {
       PORT = toString port;
       # caddy's forwarding headers get a 403 unless both are set; it still only listens on 127.0.0.1 (the default bind)
