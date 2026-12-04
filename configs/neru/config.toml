@@ -2,10 +2,8 @@
 # https://github.com/y3owk1n/neru
 # Full reference: https://github.com/y3owk1n/neru/blob/main/docs/reference/configuration.md
 #
-# Modes are NOT bound here. We run Neru without the broad `input` group (see
-# modules/nixos-neru.nix), so its own evdev `[hotkeys]` are inert on Wayland.
-# The modes are bound as Hyprland SUPER chords in configs/hypr/hyprland.lua.
-# A `[hotkeys]` table here would be silently ignored on this host.
+# Modes are bound as Hyprland SUPER chords in configs/hypr/hyprland.lua,
+# so shortcuts work even when no Neru mode is open.
 #
 # Reload after editing:  neru config reload
 

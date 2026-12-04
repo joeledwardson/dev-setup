@@ -6,6 +6,8 @@
   ...
 }:
 {
+  imports = [ ./nixos-neru.nix ];
+
   environment.systemPackages = with pkgs; [
     ### printing (GTK front-end; CUPS web UI also at http://localhost:631)
     system-config-printer

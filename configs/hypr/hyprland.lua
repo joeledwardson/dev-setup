@@ -336,11 +336,9 @@ hl.bind('XF86AudioPrev', hl.dsp.exec_cmd 'playerctl previous', { locked = true }
 --##########
 
 -- Neru: Vimium-style keyboard navigation for the whole desktop
--- (https://github.com/y3owk1n/neru). Bound as Hyprland chords rather than
--- Neru's own [hotkeys], which need the broad `input` group we deliberately
--- don't grant (see modules/nixos-neru.nix). The `neru` binary is on PATH via
--- environment.systemPackages. All chords below are free of the SUPER bindings
--- above.
+-- (https://github.com/y3owk1n/neru). Bound as Hyprland chords so shortcuts work
+-- even when no Neru mode is open. The extended-desktop config installs Neru
+-- and starts its daemon (see modules/nixos-neru.nix).
 --   hints          = click any element by label   (Vimium's "f")
 --     SUPER+F        hint and left-click in one step (--action left_click)
 --     SUPER+SHIFT+F  hint only; Shift+L or Shift+R then picks the click type

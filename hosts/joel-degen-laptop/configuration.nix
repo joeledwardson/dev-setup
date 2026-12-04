@@ -22,7 +22,7 @@ in
     })
     # port from 9000 + crc32("paseo") % 900
     # no caddy here: open http://localhost:9810 directly, browsers treat localhost as secure
-    (import ../../modules/paseo.nix { hostName = "localhost"; port = 9810; user = "jollof"; })
+    (import ../../modules/paseo.nix { hostName = "localhost"; port = 9810; user = "jollof"; desktop = true; })
   ];
 
   # boot configuration
@@ -77,7 +77,7 @@ in
     openssh.authorizedKeys.keys = ssh-keys.trustedKeys ++ user-keys.trustedKeys;
     description = "jollof";
     initialPassword = "password";
-    extraGroups = commonGroups;
+    extraGroups = commonGroups ++ [ "input" ]; # Neru needs access to keyboards.
     packages = [ ];
   };
   # this stops devenv complaing every time we enter into a shell

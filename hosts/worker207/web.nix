@@ -16,7 +16,7 @@ in {
     (import ../../modules/tailnet-caddy.nix { selfDnsNames = [ pagesHostName paseoHostName usageHostName wispHostName openKnowledgeHostName ]; })
     (import ../../modules/pages.nix { hostName = pagesHostName; })
     # port from 9000 + crc32("paseo") % 900
-    (import ../../modules/paseo.nix { hostName = paseoHostName; port = 9810; user = "claude"; })
+    (import ../../modules/paseo.nix { hostName = paseoHostName; port = 9810; user = "claude"; desktop = true; })
     (import ../../modules/runwisp.nix { hostName = wispHostName; port = 9477; user = "claude"; })
     # port from 9000 + crc32("open-knowledge") % 900
     (import ../../modules/open-knowledge.nix { hostName = openKnowledgeHostName; port = 9573; vaultDir = docsDir; })
