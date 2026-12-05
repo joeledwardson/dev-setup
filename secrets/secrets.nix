@@ -100,10 +100,6 @@ in
   # paseo daemon login, KEY=value line: PASEO_PASSWORD - random, `openssl rand -hex 24`
   "paseo-env.age".publicKeys = allKeys;
 
-  # couchdb admin password for obsidian live sync on streaming-server, as an INI
-  # fragment ([admins] notes = <password>). create with `task secrets:edit -- couchdb-notes-admin`
-  "couchdb-notes-admin.age".publicKeys = allKeys;
-
   # client ID and secret for gcalcli, on my personal google account
   # Createdvia the GCP clients portal https://console.cloud.google.com/auth/clients
   # needs my personal email adding as "test user" in audience: https://console.cloud.google.com/auth/audience

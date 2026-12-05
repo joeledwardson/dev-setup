@@ -20,7 +20,6 @@ in {
     ./homepage.nix
     ./glance.nix
     ./pages.nix
-    ./obsidian-sync.nix
     ./trilium.nix
 
     (import ../../modules/nixos-secrets.nix { owner = "claude"; })

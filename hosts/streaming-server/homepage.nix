@@ -59,15 +59,18 @@ in {
         Apps = [
           (link { name = "photos"; icon = "immich.svg"; description = "camera roll"; })
           (link { name = "news"; icon = "glance.svg"; description = "feeds and releases"; })
-          # fauxton, the couchdb web ui behind obsidian live sync — not a notes app
-          (link { name = "notes"; icon = "couchdb.svg"; description = "obsidian sync"; path = "/_utils"; })
           (link { name = "trilium"; icon = "trilium.svg"; description = "notes and canvases"; })
           (link { name = "sparky"; icon = "sparky-fitness.png"; description = "food log"; })
           (link { name = "exercises"; icon = "mdi-dumbbell"; description = "exercise history"; })
-          # there's no litellm icon upstream, so fall back to a material design icon
-          (link { name = "litellm"; icon = "mdi-robot"; description = "llm proxy"; })
-          # synapse's client api, not a web ui — the browser just gets json back
-          (link { name = "matrix"; icon = "matrix-synapse.svg"; description = "homeserver api"; })
+          # not a link: synapse has no web ui, the address gets typed into element's
+          # server picker. homepage can't copy to the clipboard, so the card just shows
+          # the address as text to select
+          {
+            matrix = {
+              icon = "matrix-synapse.svg";
+              description = "matrix.${domain}";
+            };
+          }
         ];
       }
       {
@@ -77,13 +80,15 @@ in {
         ];
       }
       {
-        # hosted on other machines, not this one. each sets up its own DNS record and cert
+        # hosted on other machines, not this one. each sets up its own DNS record and cert.
+        # none of these apps has an upstream icon, so they use material design icons;
+        # a `-#rrggbb` suffix colours an mdi icon, otherwise it renders plain grey
         Coding = [
-          (link { name = "worker-paseo"; icon = "mdi-console"; description = "coding agents on worker207"; })
-          (link { name = "worker-usage"; icon = "mdi-chart-timeline-variant"; description = "agent sessions and tool calls on worker207"; })
-          (link { name = "worker-wisp"; icon = "mdi-bell-ring"; description = "scheduled agent alerts on worker207"; })
-          (link { name = "worker-openknowledge"; icon = "mdi-file-document-edit-outline"; description = "docs workspace on worker207"; })
-          (link { name = "worker-pages"; icon = "mdi-file-document-multiple-outline"; description = "html pages on worker207"; })
+          (link { name = "worker-paseo"; icon = "mdi-robot-happy-outline-#a78bfa"; description = "coding agents on worker207"; })
+          (link { name = "worker-usage"; icon = "mdi-chart-timeline-variant-#38bdf8"; description = "agent sessions and tool calls on worker207"; })
+          (link { name = "worker-wisp"; icon = "mdi-bell-ring-#fbbf24"; description = "scheduled agent alerts on worker207"; })
+          (link { name = "worker-openknowledge"; icon = "mdi-book-open-page-variant-#34d399"; description = "docs workspace on worker207"; })
+          (link { name = "worker-pages"; icon = "mdi-web-#f472b6"; description = "html pages on worker207"; })
         ];
       }
     ];

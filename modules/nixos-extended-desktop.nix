@@ -46,8 +46,6 @@
     remmina # RDP tool
     gparted # for when im lazy and dont want to use terminal
     mise
-    # obsidian markdown vault + canvas. hint=auto gets native wayland instead of xwayland
-    (obsidian.override { commandLineArgs = "--ozone-platform-hint=auto"; })
 
     ### coding editors
     (vscode.override { commandLineArgs = "--force-renderer-accessibility"; })

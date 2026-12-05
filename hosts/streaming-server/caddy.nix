@@ -60,15 +60,5 @@ in {
     # trilium notes and canvases (see trilium.nix)
     virtualHosts."trilium.${domain}".extraConfig =
       "reverse_proxy localhost:${toString config.services.trilium-server.port}";
-    # obsidian live sync (see obsidian-sync.nix). one password guards every note
-    # and couchdb has no rate limiting, so refuse anything arriving off the tailnet
-    virtualHosts."notes.${domain}".extraConfig = ''
-      @tailnet remote_ip 100.64.0.0/10 fd7a:115c:a1e0::/48
-      handle @tailnet {
-        reverse_proxy localhost:${toString config.services.couchdb.port}
-      }
-      handle {
-        respond 403
-      }
-    '';  };
+  };
 }
