@@ -3,16 +3,19 @@ the user between machines.
 
 Run `date -u +%F` first. Window: 14 days.
 
-Report each letter separately, because they are separate features:
+Report a letter only when a Zed release or merged change in the window makes it
+work in Zed. A letter that is still missing is not a finding, so say nothing about it.
+Report each delivered letter separately, because they are separate features:
 - a) A thread started against a remote project keeps running on the host after the client closes.
 - b) Prompts sent or queued are not lost when the connection drops mid-turn.
 - c) Connecting to the same remote project from a second machine shows that host's threads, without Thread History → Import Threads.
 - d) Two attached clients see and drive the same live thread.
 - e) Thread history lives with the remote project, not only in the client's `db.sqlite`.
 
-Also report Delta/DeltaDB when it delivers any of these in a form Zed can use, and say plainly when it is Delta only.
+Delta (a separate app from the Zed team, with DeltaDB) counts only when Zed itself can use the
+feature, for example through a Zed integration. A feature that exists only in Delta is not a finding.
 
-Not counted: language servers, terminals or tasks reconnecting (that works today); Settings Sync unless it carries threads; a new issue with no linked change.
+Not counted: a letter's status when nothing shipped; an open discussion or issue; language servers, terminals or tasks reconnecting (that works today); Settings Sync unless it carries threads; a new issue with no linked change.
 
 Sources. `gh` is authenticated; never print the token.
 - Releases:
@@ -28,7 +31,7 @@ Sources. `gh` is authenticated; never print the token.
 
 Finding: `kind` finding, `severity` info, `id` `zed-remote-sessions/<release or thread URL>#<a-e>`,
 `title` the letter in words plus the tag or thread, `summary` the quoted evidence then which
-letter it satisfies and whether it is Zed or Delta, `url` the source.
+letter it satisfies, `url` the source.
 
 If `gh` or the network fails, emit one `kind` error, `id` `zed-remote-sessions/tooling-failure`,
 `severity` warning, with the error in `summary`. The runner exits non-zero for you.
