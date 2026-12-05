@@ -110,6 +110,8 @@
     "bindings": {
       "alt-[": "multi_workspace::PreviousThread",
       "alt-]": "multi_workspace::NextThread",
+      "alt-a": "multi_workspace::PreviousProject",
+      "alt-d": "multi_workspace::NextProject",
       "alt-shift-e": "agent::OpenActiveThreadAsMarkdown"
     }
   },

@@ -156,6 +156,7 @@
     preferences = {
       "mail.biff.show_alert" = false;
       "mail.biff.play_sound" = false;
+      "calendar.alarms.show" = false; # no reminder popup window
     };
     preferencesStatus = "user"; # module default "locked" greys these out in Settings
     policies.ExtensionSettings = {
@@ -163,6 +164,10 @@
       "ntfntf@dan-sullivan.co.uk" = {
         installation_mode = "normal_installed";
         install_url = "https://addons.thunderbird.net/thunderbird/downloads/latest/ntfntf/latest.xpi";
+      };
+      "me@shiquda.link" = {
+        installation_mode = "normal_installed";
+        install_url = "https://addons.thunderbird.net/thunderbird/downloads/latest/thunderbird-vericode/latest.xpi";
       };
     };
   };

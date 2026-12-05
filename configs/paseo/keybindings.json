@@ -5,5 +5,6 @@
   { "key": "ctrl+[", "command": "-workspace.navigate.relative" },
   { "key": "ctrl+]", "command": "-workspace.navigate.relative" },
   { "key": "ctrl+`", "command": "workspace.terminal.new" },
-  { "key": "alt+z", "command": "view.toggle.focus" }
+  { "key": "alt+z", "command": "view.toggle.focus" },
+  { "key": "shift+tab", "command": "-message-input.mode-cycle" }
 ]
