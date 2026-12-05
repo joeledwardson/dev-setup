@@ -41,6 +41,22 @@ in {
       { greeting = { text_size = "3xl"; text = "Joels Home Lab"; }; }
     ];
 
+    # make the matrix card's address look like a box to copy from. user-select: all
+    # means one click (or a long press on a phone) selects the whole address.
+    # homepage puts data-name on every card, so this only touches the matrix one
+    customCSS = ''
+      li.service[data-name="matrix"] .service-description {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        border: 1px dashed currentColor;
+        border-radius: 0.375rem;
+        padding: 0.25rem 0.5rem;
+        margin-top: 0.25rem;
+        -webkit-user-select: all;
+        user-select: all;
+        cursor: text;
+      }
+    '';
+
     # groups match the ones in gatus.nix so both dashboards sort things the same way.
     # icon names come from https://github.com/homarr-labs/dashboard-icons
     services = [
