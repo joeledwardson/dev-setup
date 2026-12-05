@@ -43,6 +43,17 @@
       "host": "worker207",
       "args": [],
       "projects": []
+    },
+    {
+      "host": "joel-desktop-work",
+      "args": [],
+      "projects": [
+        {
+          "paths": [
+            "/home/joelyboy/zed"
+          ]
+        }
+      ]
     }
   ],
   "use_system_path_prompts": false,
