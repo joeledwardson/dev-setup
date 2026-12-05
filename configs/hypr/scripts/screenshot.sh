@@ -37,7 +37,14 @@ kind=${choice%%:*}
 if [[ "$kind" == "record" ]]; then
     mkdir -p "$HOME/Videos"
     filepath="$HOME/Videos/$(date -Ins).mp4"
-    record_args=(-c h264_nvenc -f "$filepath")
+    record_args=(-f "$filepath")
+
+    # h264_nvenc only works with the NVIDIA driver loaded (it creates
+    # /dev/nvidia0). Without it, e.g. worker207's AMD card, leave -c unset so
+    # wf-recorder uses its default software h264 encoder.
+    if [[ -e /dev/nvidia0 ]]; then
+        record_args+=(-c h264_nvenc)
+    fi
 
     case "$target" in
         area)
