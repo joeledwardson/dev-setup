@@ -4,10 +4,20 @@ Shared by Claude Code (`~/.claude/CLAUDE.md`), Codex (`~/.codex/AGENTS.md`) and
 OpenCode (`~/.config/opencode/AGENTS.md`). Tool-specific rules live in
 `configs/claude/claude.md`.
 
-## Sudo access
+## Sandbox machines
 
-On sandbox machines, use the password from that machine's host configuration
-when sudo prompts. These passwords have not changed since initial setup.
+If `IS_SANDBOX_MACHINE=1` is set, nobody is watching. Work as if `/unattended`
+is on.
+
+- Run whatever you need. When sudo prompts, use the password from that
+  machine's host configuration (unchanged since initial setup).
+- A blocker is something to investigate, not a reason to hand back. For
+  example, an unset Hyprland env var does not mean there is no desktop: look
+  for the running session and its socket.
+- Done means verified end to end, not "it compiles". If you cannot verify,
+  list what you tried.
+- Still stop for credentials, destructive actions, paid resources and anything
+  public (push, PR, posting).
 
 ## Communication
 

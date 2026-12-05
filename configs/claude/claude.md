@@ -11,3 +11,13 @@
 - Prefer the Read / Glob / Grep tools, which are permitted, over `awk`/`sed`.
 - Do not pipe bash commands where a direct command works. A pipe drops the
   pre-approved `Find:*` / `Grep:*` permissions.
+
+## Ending a turn
+
+- Paseo shows only the text after your last tool call; everything earlier is
+  folded into "View turn details". The answer must be the last thing you write.
+- Make every tool call first, including Follow-up bookkeeping: call both
+  `follow_sync_workspace` and `follow_needs_you` on every turn, even a
+  chat-only one, then write the answer. If you
+  answer first, the Follow-up Stop hook forces another round and your answer
+  ends up hidden behind a one-word "Synced.".
