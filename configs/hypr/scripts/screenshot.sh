@@ -6,7 +6,7 @@ record_log="$state_dir/hypr-capture.log"
 
 if pgrep -x wf-recorder >/dev/null; then
     filepath=$(cat "$state_file" 2>/dev/null)
-    # wf-recorder writes the mkv trailer on SIGINT, so the file is usable after this.
+    # wf-recorder writes the mp4 index on SIGINT, so the file is usable after this.
     pkill -INT -x wf-recorder
     for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
         pgrep -x wf-recorder >/dev/null || break
@@ -36,7 +36,7 @@ kind=${choice%%:*}
 
 if [[ "$kind" == "record" ]]; then
     mkdir -p "$HOME/Videos"
-    filepath="$HOME/Videos/$(date -Ins).mkv"
+    filepath="$HOME/Videos/$(date -Ins).mp4"
     record_args=(-c h264_nvenc -f "$filepath")
 
     case "$target" in
