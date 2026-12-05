@@ -285,3 +285,102 @@ const videos = await seedAssets('video', 3);
 ```
 
 One more thing that bit here: the seed writes a database row with an `r2Key` but never puts any bytes in storage. That's fine, but only if the name or a comment says so — otherwise the next person writes a test that reads the file and spends an hour wondering why it 404s.
+
+---
+
+## Tests should read like the behaviour
+
+**The principle**: a reader should know what a test protects without reverse-engineering the assertion.
+Name the domain thing being checked. "No links anywhere" is not "no exercise cards".
+
+**Diagnostic**: can you say which user-visible thing this assertion is about, in one sentence?
+
+| Vague (fragile) | Readable (intentional) |
+|---|---|
+| `expect($('a')).toHaveLength(0)` | check the exercise list, or the links inside it |
+| `expect(page.locator('.card')).toHaveCount(3)` | find cards by their heading or `data-testid="exercise-card"` |
+| asserting a styling tag such as `<strong>` | assert the text, role or value the person sees |
+
+Adding a help link should not break a test about exercises. Swapping two exercises' dates should.
+
+---
+
+## Test the promise, not incidental wording
+
+**The principle**: before asserting a detail, ask what promise it protects. A harmless copy edit,
+markup change or internal rename should not break a behaviour test.
+
+For a failed history request: check that the error state appears, incomplete exercises are absent,
+and private details stay hidden. Don't require the exact sentence "Could not load exercises" unless
+that wording is a requirement.
+
+Find the error by its `alert` role or a stable test id, then check the actual outcome. Finding an id
+alone does not prove the error is visible or useful.
+
+| Avoid | Prefer |
+|---|---|
+| matching an entire human error sentence | the failure outcome, plus a documented error code |
+| expecting a private helper to run N times | its observable effect, unless the count is the contract |
+| a whole HTML or log snapshot for one small behaviour | the relevant state, output or side effect |
+
+Exact values still matter when they define behaviour: an id, an amount, a destination, a specified
+date format. Don't replace meaningful assertions with "something exists".
+
+---
+
+## Check upstream before writing more code
+
+**The principle**: before grouping, sorting, filtering or fetching everything, check whether the
+installed API or library already supplies the result or guarantees the order. Prefer that contract
+over rebuilding it, and record the source near the code that depends on it.
+
+Example: the exercise-history API already returns newest-first. Keep the first session per exercise
+instead of searching for a later date and sorting again. You still need every page: an exercise may
+only appear in older history, and a "recent exercises" endpoint is no substitute if it drops dates.
+
+---
+
+## Validate external data at the boundary
+
+**The principle**: treat JSON from an API as unknown. Parse the fields you depend on with a runtime
+schema and derive the TypeScript type from that schema. Never turn unchecked JSON into trusted data
+with `as` or a hand-written interface.
+
+Check the real response variants, not one successful sample: history can contain both individual
+exercises and grouped workouts. A missing `hasMore` must be an error, not an accidental end to
+pagination. Test malformed data as well as success. Type-aware linting catches unsafe `any`, but it
+cannot prove a schema covers every business rule.
+
+---
+
+## Start from the language and framework defaults
+
+**The principle**: check whether the project uses maintained type-checking, linting, formatting and
+testing tools for its language and framework. Start from their recommended presets, then justify
+exceptions. Don't build a small custom checklist from only the mistakes already noticed.
+
+For TypeScript: strict checking, type-aware ESLint defaults, framework support for component files,
+and runtime parsing at external boundaries. Verify which files the checks actually cover — a TS-only
+lint command does not check Svelte scripts.
+
+---
+
+## Give tests inputs that expose mistakes
+
+**The principle**: use independent expected answers, and examples where a plausible bug changes the
+result. To check that tied exercises keep their order, use ids such as `z-squat, a-press`;
+alphabetical input would not reveal an accidental alphabetical sort.
+
+Try a relevant deliberate bug in a temporary copy. When reviewing UI tests, also try a harmless
+markup change. Good tests reject the bug and tolerate the harmless change.
+
+---
+
+## Verify the installed interface
+
+**The principle**: check the installed framework and service version before using or recommending an
+API. Don't rely on remembered syntax, and don't keep a workaround without checking whether it is
+still needed.
+
+A type annotation does not verify a live response. A passing unit test does not verify the real
+server. Keep those checks distinct.
