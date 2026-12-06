@@ -47,9 +47,36 @@ in
   my.ssh.defaultUser = "claude";
 
   # Keep the Intel Wi-Fi adapter continuously active for interactive SSH.
+  # netconsole: stream kernel log over UDP to joel-desktop-work (receiver: `journalctl -u netconsole-receiver` there).
+  # survives hard hangs the disk journal never sees. If the log just stops with no panic, the box lost power.
+  # format: <src-port>@<src-ip>/<iface>,<dst-port>@<dst-ip>/<dst-mac>
   boot.extraModprobeConfig = ''
     options iwlmvm power_scheme=1
+    options netconsole netconsole=6665@10.144.50.107/wlp7s0,6666@10.144.0.15/3c:7c:3f:24:93:99
   '';
+  # loaded once Wi-Fi is up — netconsole sends from the interface directly, so it needs an associated link
+  systemd.services.netconsole = {
+    description = "load netconsole once wlp7s0 is online";
+    wants = [ "network-online.target" ];
+    after = [ "network-online.target" "sys-subsystem-net-devices-wlp7s0.device" ];
+    wantedBy = [ "multi-user.target" ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = "${pkgs.kmod}/bin/modprobe netconsole";
+    };
+  };
+
+  # pstore: on kernel panic, writes ring buffer to EFI memory before dying.
+  # Survives reboot — read at /sys/fs/pstore/ afterwards.
+  boot.kernelParams = [ "pstore.backend=efi" ];
+
+  # turn silent CPU lockups into panics so pstore captures them, then auto-reboot after 30s
+  boot.kernel.sysctl = {
+    "kernel.softlockup_panic" = 1;
+    "kernel.hardlockup_panic" = 1;
+    "kernel.panic" = 30;
+  };
 
   # wayvnc remote desktop
   networking.firewall.allowedTCPPorts = [ 5900 ];

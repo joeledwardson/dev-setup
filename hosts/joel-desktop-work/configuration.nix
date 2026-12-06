@@ -57,6 +57,19 @@ in
   boot.extraModprobeConfig = ''
     options netconsole netconsole=6665@10.144.0.15/enp7s0,6666@10.144.50.107/70:15:fb:84:30:aa
   '';
+  # receive worker207's kernel log (netconsole) into this journal, timestamped per line
+  networking.firewall.allowedUDPPorts = [ 6666 ];
+  systemd.services.netconsole-receiver = {
+    description = "netconsole kernel log from worker207";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "network.target" ];
+    serviceConfig = {
+      ExecStart = "${pkgs.socat}/bin/socat -u UDP-RECV:6666 STDOUT";
+      DynamicUser = true;
+      Restart = "always";
+    };
+  };
+
   # loaded once enp7s0 exists — loading at early boot fails ("enp7s0 doesn't exist") as udev hasn't renamed the NIC yet
   systemd.services.netconsole = {
     description = "load netconsole once enp7s0 exists";
