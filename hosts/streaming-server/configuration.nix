@@ -14,6 +14,7 @@ in {
     ./sparky-fitness-ui.nix
     ./sparky-bot.nix
     ./nixflix.nix
+    ./aurral.nix
     ./immich.nix
     ./caddy.nix
     ./gatus.nix
