@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs-unstable, ... }:
 
 let
   tailnetFqdn = (import ../../modules/tailnet.nix).fqdnFor config.networking.hostName;
@@ -189,6 +189,7 @@ in {
 
     seerr = {
       enable = true;
+      package = pkgs-unstable.seerr;
       openFirewall = true; # tcp 5055
       apiKey._secret = config.age.secrets."nixflix-seerr-apikey".path;
       # "play on jellyfin" links, default is nixflix's internal http://jellyfin.nixflix
