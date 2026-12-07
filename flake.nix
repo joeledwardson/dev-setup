@@ -104,6 +104,24 @@
           ];
         };
 
+        # work-from-home desktop (mini PC behind the PiKVM)
+        "joel-wfh-rdp" = nixpkgs.lib.nixosSystem {
+          system = x86System;
+          specialArgs = mkArgs x86System;
+          modules = [
+            inputs.agenix.nixosModules.default
+            inputs.bootvine.nixosModules.default
+            ./modules/nixos-beszel-agent.nix
+            ./modules/nixos-base.nix
+            ./modules/nixos-core-desktop.nix
+            ./modules/nixos-extended-desktop.nix
+            ./modules/nixos-dictation.nix
+            ./hosts/joel-wfh-rdp/configuration.nix
+            ./modules/nixos-netbird.nix
+            ./modules/nixos-work.nix
+          ];
+        };
+
         # desktop home PC
         "jollof-home" = nixpkgs.lib.nixosSystem {
           system = x86System;
