@@ -96,6 +96,8 @@ in {
         apiKey._secret = config.age.secrets."nixflix-lidarr-apikey".path;
         hostConfig.bindAddress = "0.0.0.0";
         hostConfig.password._secret = config.age.secrets."nixflix-lidarr-password".path;
+        # Jellyfin groups these folders as discs of one album, including vinyl.
+        naming.multiDiscTrackFormat = "{Album Title} ({Release Year})/Disc {medium:00}/{Artist Name} - {Album Title} - {track:00} - {Track Title}";
       };
     };
 
