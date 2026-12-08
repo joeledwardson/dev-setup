@@ -59,6 +59,9 @@
   ],
   "use_system_path_prompts": false,
   "vim_mode": true,
+  "search": {
+    "regex": true
+  },
   "agent_servers": {
     "codex-acp": {
       "default_config_options": {
