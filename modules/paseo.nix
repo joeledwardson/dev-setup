@@ -65,14 +65,17 @@ let
   };
 
   # Follow-up, https://paseo.sh/plugins/tomgrin10/follow-up
-  # Imports only modules the daemon provides and commits its generated files, so the repo checkout is the whole plugin.
-  # Temporarily v2.6.1 plus the $HOME hook-path fix from our fork. Go back to the npm tarball once upstream releases it.
-  followUpPlugin = pkgs.fetchFromGitHub {
-    owner = "joels-claude-bot";
-    repo = "paseo-follow-up";
-    rev = "9e282f1038572ad57d90ebada8b2e0ff39f3c2ad"; # fix/hook-path-from-home-v2.6.1
-    hash = "sha256-/kDM8JdaRMGFscPrgv6E2XZFODdqAGZ065OtbZQGwRw=";
+  # Imports only modules the daemon provides, so the unpacked npm artifact is the whole plugin.
+  # 2.7.2 is the first release that writes its hooks from $HOME (tomgrin10/paseo-follow-up#589), which keeps the
+  # dotbot-linked Claude and Codex hook files identical on every machine.
+  followUpTarball = pkgs.fetchurl {
+    url = "https://registry.npmjs.org/paseo-follow-up/-/paseo-follow-up-2.7.2.tgz";
+    hash = "sha256-+F/saBT1B1xcPT4WdaYCUqMYvOSfKZ5NBFUrPlo/q5s=";
   };
+  followUpPlugin = pkgs.runCommand "paseo-plugin-follow-up-2.7.2" { } ''
+    mkdir -p $out
+    tar -xzf ${followUpTarball} -C $out --strip-components=1
+  '';
 
   # Host monitor, https://paseo.sh/plugins/a31521424/host-monitor
   # Not on npm. Lives in a subdirectory of a Git repo and has no dependencies.
