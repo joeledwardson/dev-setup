@@ -28,6 +28,7 @@ in
   # 1. TELEGRAM_BOT_TOKEN - from @BotFather on telegram (i.e. its API key)
   # 2. TELEGRAM_CHAT_ID - ID of chat (bot needs permissions) - I did #1 create channel #2 add bot as admin to channel #3 call curl "https://api.telegram.org.bot/api$BOT_TOKEN/getUpdates" to get ID
   # 3. GATUS_BACKUP_TOKEN - random hex key (for pi to authenticate)
+  # RunWisp on worker207 also reads 1 + 2 to post agent alerts to the same channel
   "gatus-env.age".publicKeys = allKeys;
 
   # unstructured plain text file for sparkyfitness related secrets

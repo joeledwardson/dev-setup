@@ -1,12 +1,19 @@
 # RunWisp dashboard and scheduler for the worker207 agent alert jobs.
 { hostName, port ? 9477, user ? "claude", configDir ? ../applications/agent-alerts }:
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
 let
   runwisp = pkgs.callPackage ../pkgs/runwisp.nix { };
   home = "/home/${user}";
 in {
   environment.systemPackages = [ runwisp ];
+
+  # TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID for the alert notifier in runwisp.toml.
+  # The same bot and channel Gatus uses on streaming-server.
+  age.secrets.gatus-env = {
+    file = ../secrets/gatus-env.age;
+    owner = user;
+  };
 
   systemd.services.runwisp = {
     description = "RunWisp scheduled jobs";
@@ -36,6 +43,7 @@ in {
 
     serviceConfig = {
       User = user;
+      EnvironmentFile = config.age.secrets.gatus-env.path;
       StateDirectory = "runwisp";
       StateDirectoryMode = "0700";
       ExecStart = "${runwisp}/bin/runwisp daemon";

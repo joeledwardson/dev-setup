@@ -95,18 +95,18 @@ while read -r notice; do
   echo "NEW_FINDING: $title"
   echo "  $summary"
 
-  # When forced, also publish directly to ntfy to prove the full pipeline.
+  # When forced, also post directly to Telegram to prove the full pipeline.
   if [[ $force == --force ]]; then
-    ntfy_token=$(cat "${AGENT_ALERTS_NTFY_TOKEN_FILE:-/run/agenix/ntfy-token}" 2>/dev/null || true)
-    if [[ -n $ntfy_token ]]; then
+    telegram_env=${AGENT_ALERTS_TELEGRAM_ENV_FILE:-/run/agenix/gatus-env}
+    if [[ -r $telegram_env ]]; then
+      bot_token=$(grep '^TELEGRAM_BOT_TOKEN=' "$telegram_env" | cut -d= -f2-)
+      chat_id=$(grep '^TELEGRAM_CHAT_ID=' "$telegram_env" | cut -d= -f2-)
       curl -fsS -m 10 \
-        -H "Authorization: Bearer $ntfy_token" \
-        -H "Title: $job: $title" \
-        -H "Priority: default" \
-        -H "Tags: agent-alert,test" \
-        -d "$summary" \
-        "https://ntfy.sh/jollof-alerts" >/dev/null 2>&1 && \
-        echo "  → ntfy sent" || echo "  → ntfy failed" >&2
+        --data-urlencode "chat_id=$chat_id" \
+        --data-urlencode "text=$job: $title
+$summary" \
+        "https://api.telegram.org/bot$bot_token/sendMessage" >/dev/null 2>&1 && \
+        echo "  → telegram sent" || echo "  → telegram failed" >&2
     fi
   fi
 done < <(jq -c '.[]' <<<"$notices")

@@ -3,10 +3,12 @@ name = "agent-alerts"
 check_updates = false
 timezone = "Europe/London"
 
+# The jollof-alerting Telegram channel, shared with Gatus and Beszel. The values
+# come from gatus-env, which modules/runwisp.nix loads into the daemon.
 [notifiers.phone]
-type = "ntfy"
-topic = "jollof-alerts"
-token = "${file:/run/agenix/ntfy-token}"
+type = "telegram"
+bot_token = "${TELEGRAM_BOT_TOKEN}"
+chat_id = "${TELEGRAM_CHAT_ID}"
 
 [tasks.lotr]
 description = "Future Lord of the Rings concerts at the Royal Albert Hall"
