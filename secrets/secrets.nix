@@ -62,7 +62,7 @@ in
   "mautrix-imessage-registration.age".publicKeys = allKeys;
 
   # sandbox machine credentials (joels-claude-bot accounts)
-  # tailscale auth key, tagged tag:sandbox - expires 2026-12-02
+  # tailscale auth key, reusable, tagged tag:sandbox - created 2026-12-08, expires within 90 days (see https://console.tailscale.com/admin/settings/keys)
   "sandbox-tailscale-authkey.age".publicKeys = allKeys;
   # github classic API token for joels-claude-bot
   "sandbox-github-token.age".publicKeys = allKeys;
