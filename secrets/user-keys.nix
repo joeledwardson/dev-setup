@@ -10,7 +10,7 @@ rec {
 
   sandboxUsers = {
     streaming-server = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJPES2xNIK4PmEmJueDngkuDkpcb62P4c2ZTQSfuvKur claude@streaming-server";
-    pi-box = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGhsvk7qq3t8CjBCqvzb9QaQsuHo4Rsm+w6P3P0V2LiF claude@pi-box";
+    dev-box = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDM+85ZCMpuKJA7sjRuQuvMLz5GGn3JUNUjy7ujTJ5Wr claude@dev-box";
     worker207 = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGuqpUMI0yT0jLtuDz4lbyqtmVbMkq9IK6RqaUlQRWhZ claude@worker207";
   };
 

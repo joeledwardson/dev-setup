@@ -1,4 +1,4 @@
-# Sandbox machine marker — imported by headless/remote boxes (pi-box, streaming-server).
+# Sandbox machine marker — imported by remote boxes (dev-box, streaming-server, worker207).
 # Sets IS_SANDBOX_MACHINE so zshrc can show the sandbox welcome + yolo-claude alias.
 # Sets GIT_* env vars so claude-bot commits are attributed correctly regardless of
 # whatever gitconfig is present on the machine.

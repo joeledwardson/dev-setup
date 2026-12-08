@@ -6,8 +6,8 @@ port = 22
 key_file = "~/.ssh/id_ed25519"
 custom_key = "s"
 
-[sftp.pi-box]
-host = "pi-box"
+[sftp.dev-box]
+host = "dev-box"
 user = "claude"
 port = 22
 key_file = "~/.ssh/id_ed25519"

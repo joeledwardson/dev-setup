@@ -156,16 +156,19 @@
           ];
         };
 
-        # pi box (aarch64) — headless, no desktop
-        "pi-box" = nixpkgs.lib.nixosSystem {
-          system = archSystem;
-          specialArgs = mkArgs archSystem;
+        # dev box — sandbox with a desktop (mini PC behind the PiKVM), replaced pi-box
+        "dev-box" = nixpkgs.lib.nixosSystem {
+          system = x86System;
+          specialArgs = mkArgs x86System;
           modules = [
             inputs.agenix.nixosModules.default
+            inputs.bootvine.nixosModules.default
             ./modules/nixos-beszel-agent.nix
             ./modules/nixos-base.nix
+            ./modules/nixos-core-desktop.nix
+            ./modules/nixos-extended-desktop.nix
             ./modules/nixos-sandbox.nix
-            ./hosts/pi-box/configuration.nix
+            ./hosts/dev-box/configuration.nix
           ];
         };
 

@@ -55,7 +55,7 @@ in {
           name = "sparkyfitness";
           group = "backups";
           token = "\${GATUS_BACKUP_TOKEN}";
-          # pi-box pulls once a day, so silence for longer than this means it didn't run
+          # dev-box pulls once a day, so silence for longer than this means it didn't run
           heartbeat.interval = "26h";
           alerts = [
             {

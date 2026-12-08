@@ -28,7 +28,7 @@ in {
 
       # -a keeps modified times for the age check below; fails too if no backups match
       if ! rsync -a 'streaming-server:/var/lib/sparkyfitness/backup/${backupGlob}' "$STATE_DIRECTORY/"; then
-        reportFailure "rsync from streaming-server failed, see journalctl -u sparkyfitness-backup-pull on pi-box"
+        reportFailure "rsync from streaming-server failed, see journalctl -u sparkyfitness-backup-pull on dev-box"
         exit 1
       fi
 
@@ -47,7 +47,7 @@ in {
 
     serviceConfig = {
       Type = "oneshot";
-      # claude@pi-box's key is authorized on streaming-server (secrets/user-keys.nix), and the backup files there are world-readable
+      # claude@dev-box's key is authorized on streaming-server (secrets/user-keys.nix), and the backup files there are world-readable
       User = "claude";
       StateDirectory = "sparkyfitness-backups";
       EnvironmentFile = config.age.secrets.gatus-env.path;

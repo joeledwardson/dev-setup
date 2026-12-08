@@ -11,7 +11,7 @@ rec {
 
   sandboxHosts = {
     streaming-server = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMUkogBNkR3QnTAxF4zKoCjdp1G0mp1rcD6e9X1H+BtD root@streaming-server";
-    pi-box = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF57D+XGQUT/kBI5fGdpL3fo9SPCfmc4XXk/1NiLiZjI root@pi-box";
+    dev-box = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA1J/G2/YjGhh4WlNdpvcc18HauNoiSEJRjeYs1DC0ce root@dev-box";
     worker207 = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII7r/NHO2TiSXW5LHA3S/VQVUmOeNtS2WNdKr6sH7ZO8 root@worker207";
   };
 
