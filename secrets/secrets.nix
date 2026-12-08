@@ -18,8 +18,6 @@ in
   # 2. OPENROUTER_API_KEY - lets the proxy call hosted models (qwen3-coder).
   #    grab from https://openrouter.ai/keys (prepaid credits, one key = many models)
   "litellm-env.age".publicKeys = allKeys;
-  # my access token for `ntfy.sh` - grabbed from here https://ntfy.sh/account
-  "ntfy-token.age".publicKeys = allKeys;
 
   # ENV file for sparkyfitness secrets deployment
   "sparkyfitness-secrets.age".publicKeys = allKeys;

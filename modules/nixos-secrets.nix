@@ -13,7 +13,6 @@ let
     beszel-agent-env = mkSecret ../secrets/beszel-agent-env.age;
     ollama-api-key = mkSecret ../secrets/ollama-api-key.age;
     litellm-env = mkSecret ../secrets/litellm-env.age;
-    ntfy-token = mkSecret ../secrets/ntfy-token.age;
     sparkyfitness-secrets = mkSecret ../secrets/sparkyfitness-secrets.age;
     sparkyfitness-manual = mkSecret ../secrets/sparkyfitness-manual.age;
     sparkyfitness-api-key = mkSecret ../secrets/sparkyfitness-api-key.age;

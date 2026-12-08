@@ -51,9 +51,6 @@ in
     tokyonight-gtk-theme
     flat-remix-icon-theme
 
-    ### ntfy subscriber CLI (systemd user unit below pipes to notify-send)
-    ntfy-sh
-
   ];
 
   systemd.user.services.hyprpaper = {
@@ -112,36 +109,6 @@ in
       ExecStart =
         "${pkgs.wl-clip-persist}/bin/wl-clip-persist --clipboard regular --ignore-event-on-error --disable-timestamps";
       Restart = "on-failure";
-    };
-  };
-
-
-  # subscribe ntfy channel for claude focus events and notify them to desktop
-  systemd.user.services.ntfy-claude-subscribe = {
-    description =
-      "ntfy subscriber → notify-send bridge for jollof-claude topic";
-    after = [ "default.target" ];
-    wantedBy = [ "default.target" ];
-    enable = true;
-    path = [
-      pkgs.bash
-      pkgs.libnotify
-    ]; # ntfy spawns a shell; needs /bin/sh + notify-send on PATH
-    serviceConfig = {
-      Type = "simple";
-      Restart = "on-failure";
-      RestartSec = 5;
-      ExecStart = pkgs.writeShellScript "ntfy-claude-subscribe" ''
-        if [ ! -r /run/agenix/ntfy-token ]; then
-          echo "ntfy-token not readable, exiting" >&2
-          exit 1
-        fi
-        TOKEN=$(cat /run/agenix/ntfy-token)
-        exec ${pkgs.ntfy-sh}/bin/ntfy subscribe \
-          -u ":$TOKEN" \
-          jollof-claude \
-          'notify-send "$NTFY_TITLE" "$NTFY_MESSAGE"'
-      '';
     };
   };
 

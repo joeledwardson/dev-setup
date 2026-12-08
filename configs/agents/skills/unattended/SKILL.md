@@ -140,31 +140,6 @@ Run `mkdocs serve` in a named cowork pane (`<project>-docs`), bound on the proje
 
 ---
 
-## Push notifications — be verbose
-
-Fire notifications at semantic milestones via `ntfy.sh` (token at `/run/agenix/ntfy-token`, topic `jollof-claude`):
-
-```sh
-TOKEN=$(cat /run/agenix/ntfy-token)
-curl -sS -u ":$TOKEN" \
-  -H "Title: <project> @ <hostname>: <summary>" \
-  -H "Tags: <emoji>" -H "Priority: <1-5>" \
-  -d "<body>" https://ntfy.sh/jollof-claude >/dev/null
-```
-
-| Event | Tag | Priority |
-|---|---|---|
-| Starting a batch | `rocket` | 3 |
-| Task complete | `white_check_mark` | 3 |
-| Blocker (still working around it) | `warning` | 3 |
-| Stopped — need user input | `octagonal_sign` | **4** |
-| Non-obvious autonomous decision | `thinking` | 3 |
-| Finished all tasks | `checkered_flag` | 3 |
-
-Title: lead with `project @ hostname` so multi-session notifications are scannable on a phone.
-
----
-
 ## Commits in unattended mode
 
 Commit frequently in small logical units. The user reviews via `git log`, not by watching.
