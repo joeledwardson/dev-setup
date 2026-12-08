@@ -23,8 +23,8 @@ tasks:
       - task: codex:configure
       - task: zsh:sheldon-lock
       - task: yazi:pkg
-      - task: tmux:tpm-install
       - task: tmux:tpm-setup
+      - task: tmux:tpm-install
       - task: tmux:reload
       - task: firefox:profiles
       - task: hyprland:reload
@@ -147,8 +147,9 @@ tasks:
   tmux:tpm-install:
     desc: Install configured tpm plugins and remove plugins no longer configured
     cmds:
-      - "$HOME/.config/tmux/plugins/tpm/bin/install_plugins"
-      - "$HOME/.config/tmux/plugins/tpm/bin/clean_plugins"
+      # use the copy tmux:tpm-setup clones; ~/.config/tmux/plugins/tpm only appears after the first install
+      - "$HOME/.tmux/plugins/tpm/bin/install_plugins"
+      - "$HOME/.tmux/plugins/tpm/bin/clean_plugins"
 
   claude:init:
     desc: Initialize Claude Code config (skip onboarding prompt)
