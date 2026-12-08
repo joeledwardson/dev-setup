@@ -14,11 +14,11 @@ tasks:
       - hyprctl activewindow &>/dev/null && hyprctl reload || true
 
   os:all:
-    desc: Full system rebuild — os:build, dotbot:run, remmina:push, remmina:configure, codex:configure, zsh:sheldon-lock, yazi, tmux:tpm, tmux:reload, firefox:profiles, hyprland:reload
+    desc: Full system rebuild — os:build, dotbot:run, remmina:sync, remmina:configure, codex:configure, zsh:sheldon-lock, yazi, tmux:tpm, tmux:reload, firefox:profiles, hyprland:reload
     cmds:
       - task: os:build
       - task: dotbot:run
-      - task: remmina:push
+      - task: remmina:sync
       - task: remmina:configure
       - task: codex:configure
       - task: zsh:sheldon-lock
@@ -207,17 +207,9 @@ tasks:
           echo "OK:   $profile"
         done
 
-  remmina:diff:
-    desc: Show what differs between the Remmina profiles in this repo and the ones in ~/.local/share/remmina
-    cmd: ./scripts/remmina-sync.sh diff
-
-  remmina:pull:
-    desc: Copy Remmina profiles from ~/.local/share/remmina into this repo — check with git diff before committing
-    cmd: ./scripts/remmina-sync.sh pull
-
-  remmina:push:
-    desc: Copy Remmina profiles from this repo into ~/.local/share/remmina — stops if a profile was changed on this machine, FORCE=1 overrides
-    cmd: ./scripts/remmina-sync.sh push
+  remmina:sync:
+    desc: Copy Remmina profiles missing on either side between this repo and ~/.local/share/remmina (connection details only, existing profiles untouched)
+    cmd: ./scripts/remmina-sync.sh
 
   remmina:configure:
     desc: Apply Remmina preferences via crudini (skips if the pref file doesn't exist yet)

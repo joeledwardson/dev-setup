@@ -1,0 +1,6 @@
+[remmina]
+group=work
+name=mobile 04
+protocol=RDP
+server=10.144.0.24
+username=mobile_four
