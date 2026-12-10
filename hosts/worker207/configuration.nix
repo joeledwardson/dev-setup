@@ -52,13 +52,14 @@ in
   # format: <src-port>@<src-ip>/<iface>,<dst-port>@<dst-ip>/<dst-mac>
   boot.extraModprobeConfig = ''
     options iwlmvm power_scheme=1
-    options netconsole netconsole=6665@10.144.50.107/wlp7s0,6666@10.144.0.15/3c:7c:3f:24:93:99
+    options netconsole netconsole=6665@10.144.50.107/eno1,6666@10.144.0.15/3c:7c:3f:24:93:99
   '';
-  # loaded once Wi-Fi is up — netconsole sends from the interface directly, so it needs an associated link
+  # loaded once ethernet is up — netconsole sends from the interface directly, so it needs a live link
+  # 10.144.50.107 is the firewall's static DHCP mapping for eno1's MAC (c8:ff:bf:05:36:07)
   systemd.services.netconsole = {
-    description = "load netconsole once wlp7s0 is online";
+    description = "load netconsole once eno1 is online";
     wants = [ "network-online.target" ];
-    after = [ "network-online.target" "sys-subsystem-net-devices-wlp7s0.device" ];
+    after = [ "network-online.target" "sys-subsystem-net-devices-eno1.device" ];
     wantedBy = [ "multi-user.target" ];
     serviceConfig = {
       Type = "oneshot";
