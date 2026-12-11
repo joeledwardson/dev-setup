@@ -12,6 +12,9 @@ in
     (import ../../modules/nixos-secrets.nix { owner = "claude"; })
   ];
 
+  # Beszel agent (see nixos-work.nix) also reports disk health
+  services.beszel.agent.smartmon.enable = true;
+
   # =======================================
   # Boot Configuration
   # =======================================

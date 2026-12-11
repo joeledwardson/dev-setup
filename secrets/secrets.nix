@@ -10,6 +10,10 @@ in
 {
   # NOTE: these universal token + key must be be one-off grabbed from beszel dashboard, not possible to scaffold with nixos 😠
   "beszel-agent-env.age".publicKeys = allKeys;
+  # same again for the work hub on worker207 (https://beszel.joels-stuff.co.uk), KEY= and TOKEN= lines
+  # KEY: `sudo ssh-keygen -y -f /var/lib/private/beszel-hub/beszel_data/id_ed25519` on worker207
+  # TOKEN: universal token from /settings/tokens
+  "beszel-work-agent-env.age".publicKeys = allKeys;
   # ollama cloud API key (paid subscription) - grabbed from here https://ollama.com/settings/keys
   "ollama-api-key.age".publicKeys = allKeys;
   # env file for the litellm proxy - holds these secrets, as KEY=value lines:
