@@ -78,11 +78,7 @@ in {
   # Allow these users to configure Nix builds through devenv.
   nix.settings.trusted-users = [ "root" "claude" ];
 
-  # Advertised tags are configured through tailscale up, not tailscale set.
-  services.tailscale.extraUpFlags = [ "--advertise-tags=tag:sandbox" ];
-  services.tailscale.enable = true;
   services.tailscale.permitCertUid = "claude";
-  services.tailscale.extraSetFlags = [ "--operator=claude" ];
 
   # Install terminal definitions for Kitty SSH sessions.
   environment.systemPackages = [ pkgs.kitty.terminfo ];

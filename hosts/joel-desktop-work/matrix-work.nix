@@ -1,11 +1,13 @@
 { config, pkgs, ... }:
 
 let
-  domain = "joel-desktop-work.joels-netflix.com";
-  lanAddress = "10.144.0.15";
+  work = import ../../modules/work-network.nix;
+  # named records beat the *.joels-stuff.co.uk wildcard, which points at worker207
+  domain = "matrix.${work.domain}";
+  lanAddress = work.joel-desktop-work;
   # the iMessage bridge registration's url points here, so Synapse can reach the Mac
-  macDomain = "joels-mac-mini.joels-netflix.com";
-  macLanAddress = "10.144.50.222";
+  macDomain = "mac-mini.${work.domain}";
+  macLanAddress = work.joels-mac-mini;
   serverName = "work.jollof.chat";
 in {
   # The bridges still depend on libolm.
@@ -147,18 +149,16 @@ in {
     ../../secrets/mautrix-imessage-registration.age
   ];
 
-  age.secrets.caddy-cloudflare-env = {
-    file = ../../secrets/caddy-cloudflare-env.age;
+  # work cloudflare token, same as worker207's web.nix
+  age.secrets.work-cloudflare-env = {
+    file = ../../secrets/work-cloudflare-env.age;
     owner = "root";
   };
 
   services.caddy = {
     enable = true;
-    package = pkgs.caddy.withPlugins {
-      plugins = [ "github.com/caddy-dns/cloudflare@v0.2.4" ];
-      hash = "sha256-tubXIDCJnO2mvdnPlZclwDhNGaeeYLSt7lnni3+pXDo=";
-    };
-    environmentFile = config.age.secrets.caddy-cloudflare-env.path;
+    package = pkgs.callPackage ../../pkgs/caddy-cloudflare.nix { };
+    environmentFile = config.age.secrets.work-cloudflare-env.path;
     globalConfig = ''
       acme_dns cloudflare {env.CF_API_TOKEN}
       auto_https disable_redirects
@@ -173,12 +173,12 @@ in {
     wants = [ "network-online.target" ];
     path = [ (pkgs.callPackage ../../pkgs/cloudflare-upsert-a.nix { }) ];
     script = ''
-      cloudflare-upsert-a ${domain} ${lanAddress}
-      cloudflare-upsert-a ${macDomain} ${macLanAddress}
+      cloudflare-upsert-a ${work.domain} ${domain} ${lanAddress}
+      cloudflare-upsert-a ${work.domain} ${macDomain} ${macLanAddress}
     '';
     serviceConfig = {
       Type = "oneshot";
-      EnvironmentFile = config.age.secrets.caddy-cloudflare-env.path;
+      EnvironmentFile = config.age.secrets.work-cloudflare-env.path;
     };
   };
 }

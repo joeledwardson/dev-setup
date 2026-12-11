@@ -1,4 +1,4 @@
-# RunWisp dashboard and scheduler for the worker207 agent alert jobs.
+# RunWisp dashboard and scheduler for the dev-box agent alert jobs.
 { hostName, port ? 9477, user ? "claude", configDir ? ../applications/agent-alerts }:
 { config, pkgs, ... }:
 

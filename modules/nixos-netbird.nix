@@ -1,9 +1,14 @@
+# NetBird for work devices. Connects only when you click connect (or `netbird-wt0 up`)
+# tray: NetBird tray icon, for headful boxes
+{ tray ? true }:
+{ lib, ... }:
+
 {
   services.netbird.clients.wt0 = {
     port = 51821;
 
     # GUI tray app — gives you Mullvad-like connect/disconnect buttons
-    ui.enable = true;
+    ui.enable = tray;
 
     openFirewall = true;
     openInternalFirewall = true;
@@ -16,8 +21,8 @@
     autoStart = false;
   };
 
-  # system tray service to run the netbird binary 
-  systemd.user.services.netbird-tray = {
+  # system tray service to run the netbird binary
+  systemd.user.services.netbird-tray = lib.mkIf tray {
     description = "NetBird tray UI";
     partOf = [ "graphical-session.target" ];
     after = [ "graphical-session.target" ];
@@ -28,5 +33,4 @@
       RestartSec = 3;
     };
   };
-
 }

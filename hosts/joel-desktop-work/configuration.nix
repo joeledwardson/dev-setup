@@ -178,7 +178,6 @@ in
     };
 
   };
-  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 11434 ];
 
   # =======================================
   # Bluetooth Configuration

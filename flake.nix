@@ -56,6 +56,26 @@
       };
     in {
       nixosConfigurations = {
+        # =======================================
+        # work devices: NetBird + office LAN (nixos-work.nix), no Tailscale
+        # =======================================
+        # desktop work PC
+        "joel-desktop-work" = nixpkgs.lib.nixosSystem {
+          system = x86System;
+          specialArgs = mkArgs x86System;
+          modules = [
+            inputs.agenix.nixosModules.default
+            inputs.bootvine.nixosModules.default
+            ./modules/nixos-base.nix
+            ./modules/nixos-core-desktop.nix
+            ./modules/nixos-extended-desktop.nix
+            ./modules/nixos-dictation.nix
+            ./hosts/joel-desktop-work/configuration.nix
+            (import ./modules/nixos-netbird.nix { tray = true; })
+            ./modules/nixos-work.nix
+          ];
+        };
+
         # work laptop
         "joel-degen-laptop" = nixpkgs.lib.nixosSystem {
           system = x86System;
@@ -63,13 +83,12 @@
           modules = [
             inputs.agenix.nixosModules.default
             inputs.bootvine.nixosModules.default
-            ./modules/nixos-beszel-agent.nix
             ./modules/nixos-base.nix
             ./modules/nixos-core-desktop.nix
             ./modules/nixos-extended-desktop.nix
             ./modules/nixos-dictation.nix
             ./hosts/joel-degen-laptop/configuration.nix
-            ./modules/nixos-netbird.nix
+            (import ./modules/nixos-netbird.nix { tray = true; })
             ./modules/nixos-work.nix
             # laptop keyboard
             (import ./modules/nixos-keyd.nix {
@@ -78,50 +97,42 @@
           ];
         };
 
-        # work (WFH) laptop
-        "degen-home" = nixpkgs.lib.nixosSystem {
-          system = x86System;
-          specialArgs = mkArgs x86System;
-          modules = [
-            inputs.agenix.nixosModules.default
-            inputs.bootvine.nixosModules.default
-            ./modules/nixos-beszel-agent.nix
-            ./modules/nixos-base.nix
-            ./modules/nixos-core-desktop.nix
-            ./modules/nixos-extended-desktop.nix
-            ./modules/nixos-dictation.nix
-            ./hosts/degen-home/configuration.nix
-            ./modules/nixos-netbird.nix
-            # laptop keyboard
-            (import ./modules/nixos-keyd.nix {
-              keyboardIds = [
-                # built in keyboard
-                "0001:0001:09b4e68d"
-                # home external keyboard from Tim's bedroom
-                "1c4f:0002:3c76615e"
-              ];
-            })
-          ];
-        };
-
-        # work-from-home desktop (mini PC behind the PiKVM)
+        # work-from-home mini PC
         "joel-wfh-rdp" = nixpkgs.lib.nixosSystem {
           system = x86System;
           specialArgs = mkArgs x86System;
           modules = [
             inputs.agenix.nixosModules.default
             inputs.bootvine.nixosModules.default
-            ./modules/nixos-beszel-agent.nix
             ./modules/nixos-base.nix
             ./modules/nixos-core-desktop.nix
             ./modules/nixos-extended-desktop.nix
             ./modules/nixos-dictation.nix
             ./hosts/joel-wfh-rdp/configuration.nix
-            ./modules/nixos-netbird.nix
+            (import ./modules/nixos-netbird.nix { tray = true; })
             ./modules/nixos-work.nix
           ];
         };
 
+        # worker207 — work-only sandbox box with a desktop
+        "worker207" = nixpkgs.lib.nixosSystem {
+          system = x86System;
+          specialArgs = mkArgs x86System;
+          modules = [
+            inputs.agenix.nixosModules.default
+            ./modules/nixos-base.nix
+            ./modules/nixos-core-desktop.nix
+            ./modules/nixos-extended-desktop.nix
+            ./modules/nixos-sandbox.nix
+            ./hosts/worker207/configuration.nix
+            (import ./modules/nixos-netbird.nix { tray = true; })
+            ./modules/nixos-work.nix
+          ];
+        };
+
+        # =======================================
+        # personal devices: Tailscale
+        # =======================================
         # desktop home PC
         "jollof-home" = nixpkgs.lib.nixosSystem {
           system = x86System;
@@ -135,11 +146,12 @@
             ./modules/nixos-extended-desktop.nix
             ./modules/nixos-dictation.nix
             ./hosts/jollof-home/configuration.nix
+            (import ./modules/nixos-tailscale.nix { tray = true; operator = "jollof"; })
           ];
         };
 
-        # desktop work PC
-        "joel-desktop-work" = nixpkgs.lib.nixosSystem {
+        # personal laptop
+        "degen-home" = nixpkgs.lib.nixosSystem {
           system = x86System;
           specialArgs = mkArgs x86System;
           modules = [
@@ -150,13 +162,21 @@
             ./modules/nixos-core-desktop.nix
             ./modules/nixos-extended-desktop.nix
             ./modules/nixos-dictation.nix
-            ./hosts/joel-desktop-work/configuration.nix
-            ./modules/nixos-netbird.nix
-            ./modules/nixos-work.nix
+            ./hosts/degen-home/configuration.nix
+            (import ./modules/nixos-tailscale.nix { tray = true; operator = "jollof"; })
+            # laptop keyboard
+            (import ./modules/nixos-keyd.nix {
+              keyboardIds = [
+                # built in keyboard
+                "0001:0001:09b4e68d"
+                # home external keyboard from Tim's bedroom
+                "1c4f:0002:3c76615e"
+              ];
+            })
           ];
         };
 
-        # dev box — sandbox with a desktop (mini PC behind the PiKVM), replaced pi-box
+        # dev box — home dev workspace, sandbox with a desktop (replaced pi-box)
         "dev-box" = nixpkgs.lib.nixosSystem {
           system = x86System;
           specialArgs = mkArgs x86System;
@@ -169,6 +189,7 @@
             ./modules/nixos-extended-desktop.nix
             ./modules/nixos-sandbox.nix
             ./hosts/dev-box/configuration.nix
+            (import ./modules/nixos-tailscale.nix { tray = true; operator = "claude"; })
           ];
         };
 
@@ -183,25 +204,13 @@
             ./modules/nixos-base.nix
             ./modules/nixos-sandbox.nix
             ./hosts/streaming-server/configuration.nix
+            (import ./modules/nixos-tailscale.nix { operator = "claude"; })
           ];
         };
 
-        # worker207 — sandbox box with a desktop, driven over VNC/PiKVM
-        "worker207" = nixpkgs.lib.nixosSystem {
-          system = x86System;
-          specialArgs = mkArgs x86System;
-          modules = [
-            inputs.agenix.nixosModules.default
-            ./modules/nixos-beszel-agent.nix
-            ./modules/nixos-base.nix
-            ./modules/nixos-core-desktop.nix
-            ./modules/nixos-extended-desktop.nix
-            ./modules/nixos-sandbox.nix
-            ./hosts/worker207/configuration.nix
-            ./modules/nixos-work.nix
-          ];
-        };
-
+        # =======================================
+        # other
+        # =======================================
         # live installer ISO — build with:
         "installer" = nixpkgs.lib.nixosSystem {
           system = x86System;
@@ -212,7 +221,8 @@
       };
 
       darwinConfigurations = {
-        # M1 Mac mini — macOS host for the iMessage bridge.
+        # M1 Mac mini — macOS host for the iMessage bridge. on the office LAN, but
+        # keeps its own Tailscale (hosts/joels-mac-mini/darwin.nix) and no NetBird
         "joels-mac-mini" = inputs.nix-darwin.lib.darwinSystem {
           specialArgs = mkArgs "aarch64-darwin";
           modules = [

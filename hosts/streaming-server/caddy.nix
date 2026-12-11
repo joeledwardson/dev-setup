@@ -1,17 +1,24 @@
-{ config, ... }:
+{ config, pkgs, ... }:
 
 let
   domain = "joels-netflix.com";
 in {
   # Cloudflare has a DNS-only wildcard `*` record pointing at this box's tailscale IP,
   # so these names only resolve to something reachable from inside the tailnet.
-  # caddy package, token and DNS-01 come from tailnet-caddy.nix. no selfDnsNames: the wildcard already covers this box
-  imports = [ (import ../../modules/tailnet-caddy.nix { }) ];
+  # let's encrypt can't reach a 100.x address, so certs come via the DNS-01 challenge (cloudflare plugin + token)
+
+  # holds CF_API_TOKEN (zone read + DNS edit). systemd reads it as root, so caddy doesn't need to own it
+  age.secrets.caddy-cloudflare-env.file = ../../secrets/caddy-cloudflare-env.age;
 
   services.caddy = {
+    enable = true;
+    package = pkgs.callPackage ../../pkgs/caddy-cloudflare.nix { };
+    environmentFile = config.age.secrets.caddy-cloudflare-env.path;
+    # https://caddyserver.com/docs/caddyfile/options#acme-dns
     # nixflix's nginx already listens on :80, so don't let caddy grab it for
     # http -> https redirects. everything here is https only anyway.
     globalConfig = ''
+      acme_dns cloudflare {env.CF_API_TOKEN}
       auto_https disable_redirects
     '';
 

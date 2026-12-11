@@ -155,13 +155,6 @@ in {
   # udisks service is required for udiskie to run properly in hyprland tray
   services.udisks2.enable = true;
 
-  # Keep Tailscale SSH off; hosts use OpenSSH and keys from secrets/user-keys.nix.
-  services.tailscale = {
-    # tailscale ssh off, openssh + keys in secrets/user-keys.nix instead
-    # (explicit =false, prefs persist so dropping --ssh would leave it on)
-    extraSetFlags = [ "--ssh=false" ];
-  };
-
   # Enable swap (8GB universal size for all systems)
   swapDevices = [{
     device = "/var/lib/swapfile";

@@ -34,7 +34,7 @@ the final message is rejected unless it parses as `{"notices": [...]}`.
 | `zed-web-client` | Mon 08:00 | is there a browser-hosted Zed |
 
 The Zed jobs read GitHub through `gh`, which is authenticated as
-`joels-claude-bot` under `/home/claude` on worker207, so they need no token of
+`joels-claude-bot` under `/home/claude` on dev-box, so they need no token of
 their own. Each job sets `AGENT_ALERTS_STATE_DIR` to its own directory: findings
 are deduplicated by `id`, and a shared directory would let one job suppress
 another job's report of the same release.

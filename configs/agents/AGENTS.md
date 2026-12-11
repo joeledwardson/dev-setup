@@ -82,7 +82,7 @@ is on.
 
 ## Pages
 
-- If `$PAGES_URL` is set (worker207, streaming-server), anything better shown
+- If `$PAGES_URL` is set (worker207, dev-box, streaming-server), anything better shown
   than told (comparisons, charts, reports, diagrams) goes in a single
   self-contained HTML file in `/srv/pages`, then give me the link
   `$PAGES_URL/<file>.html`.

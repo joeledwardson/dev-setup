@@ -100,11 +100,11 @@ in {
         # none of these apps has an upstream icon, so they use material design icons;
         # a `-#rrggbb` suffix colours an mdi icon, otherwise it renders plain grey
         Coding = [
-          (link { name = "worker-paseo"; icon = "mdi-robot-happy-outline-#a78bfa"; description = "coding agents on worker207"; })
-          (link { name = "worker-usage"; icon = "mdi-chart-timeline-variant-#38bdf8"; description = "agent sessions and tool calls on worker207"; })
-          (link { name = "worker-wisp"; icon = "mdi-bell-ring-#fbbf24"; description = "scheduled agent alerts on worker207"; })
-          (link { name = "worker-openknowledge"; icon = "mdi-book-open-page-variant-#34d399"; description = "docs workspace on worker207"; })
-          (link { name = "worker-pages"; icon = "mdi-web-#f472b6"; description = "html pages on worker207"; })
+          (link { name = "dev-paseo"; icon = "mdi-robot-happy-outline-#a78bfa"; description = "coding agents on dev-box"; })
+          (link { name = "dev-usage"; icon = "mdi-chart-timeline-variant-#38bdf8"; description = "agent sessions and tool calls on dev-box"; })
+          (link { name = "dev-wisp"; icon = "mdi-bell-ring-#fbbf24"; description = "scheduled agent alerts on dev-box"; })
+          (link { name = "dev-openknowledge"; icon = "mdi-book-open-page-variant-#34d399"; description = "docs workspace on dev-box"; })
+          (link { name = "dev-pages"; icon = "mdi-web-#f472b6"; description = "html pages on dev-box"; })
         ];
       }
     ];

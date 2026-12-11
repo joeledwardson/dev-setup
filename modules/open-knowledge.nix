@@ -1,5 +1,5 @@
 # openknowledge (inkeep/open-knowledge), a markdown knowledge base editor with an MCP endpoint, run as claude, at https://<hostName>
-# trial next to collabmd, both editing the same folder (needs tailnet-caddy.nix for the cert)
+# trial next to collabmd, both editing the same folder (the host sets up caddy and its cert)
 # no login of its own: anyone on the tailnet can edit. agents connect to https://<hostName>/mcp
 # options from https://github.com/inkeep/open-knowledge/tree/main/docs/content (remote-control/methods/cli.mdx, reference/configuration.mdx)
 # not in nixpkgs, so npx fetches the pinned version on first start

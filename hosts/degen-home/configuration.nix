@@ -26,9 +26,6 @@ in
     (import ../../modules/paseo.nix { hostName = "localhost"; port = 9810; user = "jollof"; desktop = true; })
   ];
 
-  services.tailscale.extraUpFlags = [ "--advertise-tags=tag:trusted" ];
-  services.tailscale.enable = true;
-
   # boot configuration
   boot.loader = {
     grub = {

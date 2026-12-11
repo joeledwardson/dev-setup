@@ -12,9 +12,6 @@ in
     (import ../../modules/nixos-secrets.nix { owner = "claude"; })
   ];
 
-  # Beszel agent connects to streaming-server over Tailscale, with SMART monitoring.
-  services.beszel.agent.smartmon.enable = true;
-
   # =======================================
   # Boot Configuration
   # =======================================
@@ -113,11 +110,6 @@ in
     "root"
     "claude"
   ];
-
-  services.tailscale.extraUpFlags = [ "--advertise-tags=tag:sandbox" ];
-  services.tailscale.permitCertUid = "claude";
-  # Delegate `tailscale serve` to the claude user so it runs without sudo
-  services.tailscale.extraSetFlags = [ "--operator=claude" ];
 
   # kitty terminal support for SSH
   environment.systemPackages = with pkgs; [

@@ -1,48 +1,93 @@
-# OpenKnowledge docs workspace at https://worker-openknowledge.joels-netflix.com
-# this box points its own DNS records at itself and gets its own certs, so nothing here depends on streaming-server
-{ pkgs, ... }:
+# work services on the office LAN, at https://<name>.joels-stuff.co.uk
+# public DNS points the domain and *.domain at this box's static office IP,
+# so these only load from inside the office network. no Tailscale involved
+{ pkgs, config, ... }:
 
 let
-  pagesHostName = "worker-pages.joels-netflix.com";
-  paseoHostName = "worker-paseo.joels-netflix.com";
-  usageHostName = "worker-usage.joels-netflix.com";
-  dashboard = pkgs.callPackage ../../pkgs/opencode-dashboard.nix { };
-  wispHostName = "worker-wisp.joels-netflix.com";
-  openKnowledgeHostName = "worker-openknowledge.joels-netflix.com";
-  # the docs folder openknowledge treats as its project
-  docsDir = "/home/claude/openknowledge";
+  work = import ../../modules/work-network.nix;
+  domain = work.domain;
+  pagesHostName = "pages.${domain}";
+  paseoHostName = "paseo.${domain}";
+  beszelHostName = "beszel.${domain}";
+  # port from 9000 + crc32("homepage") % 900
+  homepagePort = 9510;
+  # port from 9000 + crc32("beszel") % 900
+  beszelPort = 9602;
 in {
   imports = [
-    (import ../../modules/tailnet-caddy.nix { selfDnsNames = [ pagesHostName paseoHostName usageHostName wispHostName openKnowledgeHostName ]; })
     (import ../../modules/pages.nix { hostName = pagesHostName; })
     # port from 9000 + crc32("paseo") % 900
     (import ../../modules/paseo.nix { hostName = paseoHostName; port = 9810; user = "claude"; desktop = true; })
-    (import ../../modules/runwisp.nix { hostName = wispHostName; port = 9477; user = "claude"; })
-    # port from 9000 + crc32("open-knowledge") % 900
-    (import ../../modules/open-knowledge.nix { hostName = openKnowledgeHostName; port = 9573; vaultDir = docsDir; })
   ];
 
-  # Read the session files written by the agents running as claude.
-  systemd.services.opencode-dashboard = {
-    description = "Coding agent sessions and tool calls";
+  # certs come via the DNS-01 challenge with the work Cloudflare token
+  # holds CF_API_TOKEN (zone read + DNS edit on the work domain). systemd reads it as root
+  age.secrets.work-cloudflare-env.file = ../../secrets/work-cloudflare-env.age;
+
+  services.caddy = {
+    enable = true;
+    package = pkgs.callPackage ../../pkgs/caddy-cloudflare.nix { };
+    environmentFile = config.age.secrets.work-cloudflare-env.path;
+    # https://caddyserver.com/docs/caddyfile/options#acme-dns
+    globalConfig = ''
+      acme_dns cloudflare {env.CF_API_TOKEN}
+    '';
+  };
+
+  # the IP is static, so this only does anything the first time or if it changes.
+  # named records (e.g. matrix. in joel-desktop-work/matrix-work.nix) beat the wildcard
+  systemd.services.work-dns = {
+    description = "point ${domain} and *.${domain} at ${work.worker207}";
     wantedBy = [ "multi-user.target" ];
+    after = [ "network-online.target" ];
+    wants = [ "network-online.target" ];
+    path = [ (pkgs.callPackage ../../pkgs/cloudflare-upsert-a.nix { }) ];
+    # not proxied: cloudflare's proxy can't reach a private address
+    script = ''
+      cloudflare-upsert-a ${domain} ${domain} ${work.worker207}
+      cloudflare-upsert-a ${domain} '*.${domain}' ${work.worker207}
+    '';
     serviceConfig = {
-      User = "claude";
-      ExecStart = "${dashboard}/bin/opencode-dashboard web --host 127.0.0.1 --port 7450 --no-open --allowed-hosts ${usageHostName}";
+      Type = "oneshot";
+      EnvironmentFile = config.age.secrets.work-cloudflare-env.path;
       Restart = "on-failure";
+      RestartSec = 30;
     };
   };
 
-  services.caddy.virtualHosts.${usageHostName}.extraConfig = ''
-    @tailnet remote_ip 100.64.0.0/10 fd7a:115c:a1e0::/48
-    handle @tailnet {
-      # The dashboard compares Origin with the HTTP connection from Caddy.
-      @dashboardOrigin header Origin https://${usageHostName}
-      request_header @dashboardOrigin Origin http://${usageHostName}
-      reverse_proxy 127.0.0.1:7450
-    }
-    handle {
-      respond 403
-    }
-  '';
+  # Beszel hub for work devices. agents connect to https://beszel.<domain>
+  services.beszel.hub = {
+    enable = true;
+    host = "127.0.0.1";
+    port = beszelPort;
+    # used for the system links in alert notifications; defaults to localhost
+    environment.APP_URL = "https://${beszelHostName}";
+  };
+  services.caddy.virtualHosts.${beszelHostName}.extraConfig = "reverse_proxy 127.0.0.1:${toString beszelPort}";
+
+  # landing page at the bare domain, links only.
+  # icon names come from https://github.com/homarr-labs/dashboard-icons
+  services.homepage-dashboard = {
+    enable = true;
+    listenPort = homepagePort;
+    # homepage rejects requests whose Host header isn't listed here
+    allowedHosts = domain;
+    settings = {
+      title = "work";
+      theme = "dark";
+    };
+    widgets = [
+      { greeting = { text_size = "3xl"; text = "Work"; }; }
+    ];
+    services = [
+      {
+        Work = [
+          { paseo = { href = "https://${paseoHostName}"; icon = "mdi-robot-happy-outline-#a78bfa"; description = "coding agents on worker207"; }; }
+          { pages = { href = "https://${pagesHostName}"; icon = "mdi-web-#f472b6"; description = "html pages on worker207"; }; }
+          { beszel = { href = "https://${beszelHostName}"; icon = "beszel.svg"; description = "work host metrics"; }; }
+        ];
+      }
+    ];
+  };
+  services.caddy.virtualHosts.${domain}.extraConfig = "reverse_proxy 127.0.0.1:${toString homepagePort}";
 }

@@ -1,4 +1,4 @@
-# paseo daemon and its web UI, run as <user>, at https://<hostName> via caddy (needs tailnet-caddy.nix for the cert)
+# paseo daemon and its web UI, run as <user>, at https://<hostName> via caddy (the host sets up caddy and its cert)
 # without caddy enabled the vhost is inert: use hostName "localhost" and open http://localhost:<port>
 # login: add a direct connection to the web UI's own URL, password from `sudo cat /run/agenix/paseo-env`
 # desktop = true also installs the Electron desktop app; only useful on hosts with a graphical session

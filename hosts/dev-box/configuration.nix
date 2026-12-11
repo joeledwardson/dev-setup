@@ -8,6 +8,7 @@ in
   imports = [
     ./hardware-configuration.nix
     ./sparkyfitness-backup.nix
+    ./web.nix
 
     # shared secrets are readable by claude; service secrets stay root-only
     (import ../../modules/nixos-secrets.nix { owner = "claude"; })
@@ -62,7 +63,4 @@ in
     "root"
     "claude"
   ];
-
-  services.tailscale.enable = true;
-  services.tailscale.extraUpFlags = [ "--advertise-tags=tag:sandbox" ];
 }

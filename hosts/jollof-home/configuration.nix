@@ -21,7 +21,6 @@ in
       owner = "jollof";
       enableGcal = true;
     })
-    ../../modules/nixos-netbird.nix # netbird mesh VPN client (wt0) — manual connect/disconnect
     # port from 9000 + crc32("paseo") % 900
     # no caddy here: open http://localhost:9810 directly, browsers treat localhost as secure
     (import ../../modules/paseo.nix { hostName = "localhost"; port = 9810; user = "jollof"; desktop = true; })
@@ -49,7 +48,6 @@ in
   environment.systemPackages = with pkgs; [
     vagrant
     inputs.agenix.packages.${pkgs.system}.default # agenix CLI
-    trayscale # Tailscale tray GUI — coloured connected/disconnected icon
   ];
 
   # =======================================
@@ -93,25 +91,6 @@ in
   # Define your hostname.
   networking.hostName = "jollof-home";
   my.ssh.defaultUser = "jollof";
-
-  # Tailscale tray: tailscale itself is enabled in nixos-base.nix. Here we let
-  # `jollof` drive tailscaled without sudo (operator — same pattern as the
-  # claude operator on streaming-server), and autostart trayscale as a user
-  # service so its coloured connected/disconnected icon shows in Waybar on
-  # login. `--hide-window` starts it minimised to the tray.
-  services.tailscale.extraSetFlags = [ "--operator=jollof" ];
-  services.tailscale.enable = true;
-  systemd.user.services.trayscale = {
-    description = "Trayscale (Tailscale tray UI)";
-    partOf = [ "graphical-session.target" ];
-    after = [ "graphical-session.target" ];
-    wantedBy = [ "graphical-session.target" ];
-    serviceConfig = {
-      ExecStart = "/run/current-system/sw/bin/trayscale --hide-window";
-      Restart = "on-failure";
-      RestartSec = 3;
-    };
-  };
 
   # =======================================
   # NVIDIA Configuration

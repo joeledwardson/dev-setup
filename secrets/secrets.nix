@@ -55,9 +55,9 @@ in
   "matrix-doublepuppet-work.age".publicKeys = allKeys;
 
   # imessage bridge on macos, configured for bluebubbles (use same password as mac app) and dest => joel-desktop-work (work.jollof.chat)
-  # NOTE: if synapse host URL changes, must be changed in this file
+  # NOTE: if synapse host URL changes, must be changed in this file (homeserver address: matrix.joels-stuff.co.uk)
   "mautrix-imessage-config.age".publicKeys = allKeys;
-  # The registration URL points back to the Mac bridge, not the homeserver.
+  # The registration URL points back to the Mac bridge, not the homeserver (host: mac-mini.joels-stuff.co.uk).
   "mautrix-imessage-registration.age".publicKeys = allKeys;
 
   # sandbox machine credentials (joels-claude-bot accounts)
@@ -95,6 +95,9 @@ in
 
   # cloudflare token for caddy on streaming-server (DNS challenge)
   "caddy-cloudflare-env.age".publicKeys = allKeys;
+  # work cloudflare token for caddy on worker207, KEY=value line: CF_API_TOKEN
+  # account "joel octane cloudflare", zone policy: Zone Read + DNS Edit on joels-stuff.co.uk
+  "work-cloudflare-env.age".publicKeys = allKeys;
 
   # paseo daemon login, KEY=value line: PASEO_PASSWORD - random, `openssl rand -hex 24`
   "paseo-env.age".publicKeys = allKeys;
