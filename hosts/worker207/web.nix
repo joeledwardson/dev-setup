@@ -85,6 +85,9 @@ in {
           { paseo = { href = "https://${paseoHostName}"; icon = "mdi-robot-happy-outline-#a78bfa"; description = "coding agents on worker207"; }; }
           { pages = { href = "https://${pagesHostName}"; icon = "mdi-web-#f472b6"; description = "html pages on worker207"; }; }
           { beszel = { href = "https://${beszelHostName}"; icon = "beszel.svg"; description = "work host metrics"; }; }
+          # not a link: synapse has no web ui, the address gets typed into a client's homeserver box.
+          # served by joel-desktop-work (hosts/joel-desktop-work/matrix-work.nix)
+          { matrix = { icon = "matrix-synapse.svg"; description = "https://matrix.${domain}"; }; }
         ];
       }
     ];
