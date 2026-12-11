@@ -79,6 +79,20 @@ in {
     widgets = [
       { greeting = { text_size = "3xl"; text = "Work"; }; }
     ];
+    # matrix card's address as a box to copy from, same as streaming-server/homepage.nix.
+    # user-select: all means one click selects the whole address
+    customCSS = ''
+      li.service[data-name="matrix"] .service-description {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        border: 1px dashed currentColor;
+        border-radius: 0.375rem;
+        padding: 0.25rem 0.5rem;
+        margin-top: 0.25rem;
+        -webkit-user-select: all;
+        user-select: all;
+        cursor: text;
+      }
+    '';
     services = [
       {
         Work = [
