@@ -91,6 +91,9 @@ in {
 
     lidarr = {
       enable = true;
+      # nixflix sends delay profiles in the format Lidarr 3.1.6 introduced;
+      # stable's 3.1.0 rejects them with a 400. Back to stable once it catches up.
+      package = pkgs-unstable.lidarr;
       openFirewall = true; # tcp 8686
       config = {
         apiKey._secret = config.age.secrets."nixflix-lidarr-apikey".path;
