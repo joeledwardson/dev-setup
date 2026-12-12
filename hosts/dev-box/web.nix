@@ -19,7 +19,7 @@ in {
     (import ../../modules/paseo.nix { hostName = paseoHostName; port = 9810; user = "claude"; desktop = true; })
     (import ../../modules/runwisp.nix { hostName = wispHostName; port = 9477; user = "claude"; })
     # port from 9000 + crc32("open-knowledge") % 900
-    (import ../../modules/open-knowledge.nix { hostName = openKnowledgeHostName; port = 9573; vaultDir = docsDir; })
+    (import ../../modules/open-knowledge.nix { hostName = openKnowledgeHostName; port = 9573; vaultDir = docsDir; user = "claude"; })
   ];
 
   # these names only resolve inside the tailnet. let's encrypt can't reach a 100.x address,

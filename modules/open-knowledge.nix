@@ -1,16 +1,19 @@
-# openknowledge (inkeep/open-knowledge), a markdown knowledge base editor with an MCP endpoint, run as claude, at https://<hostName>
+# openknowledge (inkeep/open-knowledge), a markdown knowledge base editor with an MCP endpoint, run as <user>, at https://<hostName>
 # trial next to collabmd, both editing the same folder (the host sets up caddy and its cert)
 # no login of its own: anyone on the tailnet can edit. agents connect to https://<hostName>/mcp
 # options from https://github.com/inkeep/open-knowledge/tree/main/docs/content (remote-control/methods/cli.mdx, reference/configuration.mdx)
 # not in nixpkgs, so npx fetches the pinned version on first start
-{ hostName, port, vaultDir }:
-{ pkgs, pkgs-unstable, ... }:
+{ hostName, port, vaultDir, user }:
+{ config, pkgs, pkgs-unstable, ... }:
 
 let
   version = "0.89.13";
   # open-knowledge needs node >= 24 and the system node is 22
   nodejs = pkgs-unstable.nodejs_24;
 in {
+  # the service starts inside this folder, so it has to exist before the first start
+  systemd.tmpfiles.rules = [ "d ${vaultDir} 0755 ${user} ${config.users.users.${user}.group} -" ];
+
   systemd.services.open-knowledge = {
     description = "openknowledge editor";
     wantedBy = [ "multi-user.target" ];
@@ -33,7 +36,7 @@ in {
       exec npx -y @inkeep/open-knowledge@${version} start
     '';
     serviceConfig = {
-      User = "claude";
+      User = user;
       WorkingDirectory = vaultDir;
       Restart = "on-failure";
     };
