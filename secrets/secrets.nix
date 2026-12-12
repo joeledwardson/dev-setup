@@ -77,6 +77,10 @@ in
   # supermarket logins for the weekly shop (~/openknowledge/larder), KEY=value lines:
   # OCADO_EMAIL, OCADO_PASSWORD, SAINSBURYS_USERNAME, SAINSBURYS_PASSWORD
   "shopping-logins.age".publicKeys = allKeys;
+  # Companies House REST API key for ~/politician-trading-research (MP company matching), KEY=value lines:
+  # COMPANIES_HOUSE_API_KEY, COMPANIES_HOUSE_KEY_NAME, COMPANIES_HOUSE_ALLOWED_IPS
+  # created at https://developer.company-information.service.gov.uk/manage-applications (REST key, IP-restricted)
+  "companies-house-env.age".publicKeys = allKeys;
 
   # nixflix media server secrets (randomly generated keys for seeding)
   "nixflix-sonarr-apikey.age".publicKeys = allKeys;
