@@ -8,7 +8,7 @@ in
   imports = [
     ./hardware-configuration.nix
     ./web.nix
-    ./agent-browser.nix
+    ../../modules/nixos-agent-browser.nix
     (import ../../modules/nixos-secrets.nix { owner = "claude"; })
   ];
 

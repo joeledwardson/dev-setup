@@ -9,6 +9,7 @@ in
     ./hardware-configuration.nix
     ./sparkyfitness-backup.nix
     ./web.nix
+    ../../modules/nixos-agent-browser.nix
 
     # shared secrets are readable by claude; service secrets stay root-only
     (import ../../modules/nixos-secrets.nix { owner = "claude"; })

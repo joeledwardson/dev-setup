@@ -2,7 +2,7 @@
 { pkgs, ... }:
 
 let
-  script = ../../applications/agent-browser/agent-browser;
+  script = ../applications/agent-browser/agent-browser;
 in {
   systemd.user.services.agent-browser = {
     description = "Persistent hidden browser for agent automation";
@@ -22,7 +22,7 @@ in {
     };
 
     # Brave, curl, jq, pgrep, hyprctl and the other lifecycle tools come from
-    # the system profile on worker207.
+    # the system profile (nixos-core-desktop on desktop hosts).
     path = [ "/run/current-system/sw" ];
   };
 
