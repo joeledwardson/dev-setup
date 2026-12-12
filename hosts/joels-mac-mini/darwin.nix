@@ -27,7 +27,6 @@ in
   networking.computerName = "joels-mac-mini";
   system.primaryUser = user;
 
-  # LAN fallback if Tailscale is unavailable. From a source machine, use:
   # sudo ssh -i /etc/ssh/ssh_host_ed25519_key jollof@<mac-lan-ip>
   users.users.${user}.openssh.authorizedKeys.keys = ssh-keys.trustedKeys ++ user-keys.trustedKeys;
   # trusted machines can ssh anywhere, so know every host's key
@@ -50,19 +49,6 @@ in
       PasswordAuthentication no
       KbdInteractiveAuthentication no
     '';
-  };
-  # TODO: Disable Tailscale once the work Matrix setup replaces this workflow.
-  # Known gap: no work-LAN hostnames here (nixos-work.nix has them), so without Tailscale use IPs.
-  services.tailscale.enable = true;
-  # nix-darwin has no extraSetFlags option. Retry until tailscaled is ready.
-  # explicit =false, prefs persist so dropping --ssh would leave it on
-  launchd.daemons.tailscale-ssh = {
-    command = "${config.services.tailscale.package}/bin/tailscale set --ssh=false";
-    serviceConfig = {
-      RunAtLoad = true;
-      KeepAlive.SuccessfulExit = false;
-      ThrottleInterval = 30;
-    };
   };
 
   age.secrets.mautrix-imessage-config = {
