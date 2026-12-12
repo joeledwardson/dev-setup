@@ -20,6 +20,7 @@ let
     sandbox-github-token = mkSecret ../secrets/sandbox-github-token.age;
     sandbox-gitlab-token = mkSecret ../secrets/sandbox-gitlab-token.age;
     travel-logins = mkSecret ../secrets/travel-logins.age;
+    shopping-logins = mkSecret ../secrets/shopping-logins.age;
   };
   gCalSecrets =
     if enableGcal then

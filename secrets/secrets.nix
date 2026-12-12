@@ -74,6 +74,9 @@ in
 
   # travel account logins, readable on trusted and sandbox NixOS hosts
   "travel-logins.age".publicKeys = allKeys;
+  # supermarket logins for the weekly shop (~/openknowledge/larder), KEY=value lines:
+  # OCADO_EMAIL, OCADO_PASSWORD, SAINSBURYS_USERNAME, SAINSBURYS_PASSWORD
+  "shopping-logins.age".publicKeys = allKeys;
 
   # nixflix media server secrets (randomly generated keys for seeding)
   "nixflix-sonarr-apikey.age".publicKeys = allKeys;
