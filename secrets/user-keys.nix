@@ -5,6 +5,7 @@ rec {
     jollof-home = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHr7NSDwOlroPwUmg8ybDLhFkMCaRBadhRU6RycfA9bD jollof@jollof-home";
     joel-degen-laptop = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPjI2wsG7L8Qombz/26A8Ep+63Tf2Z6ojksByP2TzXfk jollof@degen-work";
     degen-home = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILIQKcFkU6/dc1+vQ6NqqWqVMLVSKTJLJhX/3d3fO+Di jollof@degen-home";
+    joel-wfh-rdp = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHH++jzZXo4ZbZK1/YZZMCZr3yN2Y/bOz2sz+KWADC1f jollof@joel-wfh-rdp";
     # joels-mac-mini: jollof has no keypair
   };
 
