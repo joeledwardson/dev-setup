@@ -42,7 +42,12 @@ in
     wev # debug hyprland key events (equivalent of xev on X11)
     swaynotificationcenter # notifications
     libnotify # send notifications to daemon
-    swaylock # lock screen
+    swaylock # fallback lock screen if the Matrix one breaks: `swaylock -f`
+    # Matrix rain lock screen (configs/hypr/scripts/lock.sh)
+    swaylock-plugin # swaylock that runs any program as the background
+    windowtolayer # turns the alacritty window into that background
+    alacritty # documented to work with windowtolayer; kitty is untested
+    neo # the Matrix rain itself
     xdg-utils # for "open with..." integrations
     rofimoji # emoji picker
     dragon-drop # drag and drop utility
@@ -186,6 +191,15 @@ in
   };
   # swaylock needs a PAM entry to authenticate — without this passwords won't work
   security.pam.services.swaylock = { };
+  security.pam.services.swaylock-plugin = { };
+
+  # Locks the screen after 5 idle minutes and turns it off once locked
+  # (configs/hypr/hypridle.conf).
+  services.hypridle.enable = true;
+  # The NixOS unit only puts hyprland, hyprlock and procps on PATH, so
+  # lock.sh couldn't find swaylock-plugin, alacritty or neo. Give it the
+  # system profile instead.
+  systemd.user.services.hypridle.path = [ "/run/current-system/sw" ];
 
   # XDG Portal for desktop integration
   # NOTE: programs.hyprland.enable already adds xdg-desktop-portal-hyprland

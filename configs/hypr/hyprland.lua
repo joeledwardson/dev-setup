@@ -172,6 +172,10 @@ hl.config {
   misc = {
     force_default_wallpaper = -1,
     disable_hyprland_logo = false,
+    -- Let a new lock screen take over if the old one crashed. Without this,
+    -- a crashed locker leaves a dead red screen until Hyprland restarts.
+    -- Trade-off: any program running as me can replace the lock screen.
+    allow_session_lock_restore = true,
   },
 }
 
@@ -252,7 +256,10 @@ hl.bind(mainMod .. '+I', hl.dsp.layout 'togglesplit')
 hl.bind(mainMod .. '+SHIFT+X', hl.dsp.exec_cmd 'hyprshot -m active -m window --clipboard-only')
 hl.bind(mainMod .. '+X', hl.dsp.exec_cmd(HOME .. '/.config/hypr/scripts/screenshot.sh'))
 hl.bind(mainMod .. '+R', hl.dsp.exec_cmd "hyprctl reload && notify-send Hyprland 'Reloaded successfully' || notify-send Hyprland 'Reload failed'")
-hl.bind('CTRL+ALT+L', hl.dsp.exec_cmd 'swaylock -f')
+hl.bind('CTRL+ALT+L', hl.dsp.exec_cmd(HOME .. '/.config/hypr/scripts/lock.sh'))
+-- Works while locked: kill a frozen lock screen and start a fresh one.
+-- The screen stays locked in between (needs allow_session_lock_restore).
+hl.bind('CTRL+ALT+SHIFT+L', hl.dsp.exec_cmd('kill -9 $(pidof swaylock-plugin); sleep 1; ' .. HOME .. '/.config/hypr/scripts/lock.sh'), { locked = true })
 hl.bind(mainMod .. '+C', hl.dsp.exec_cmd 'swaync-client --close-all')
 hl.bind(mainMod .. '+TAB', hl.dsp.window.cycle_next())
 hl.bind(mainMod .. '+ALT+m', hl.dsp.exec_cmd(HOME .. '/.config/hypr/scripts/window-menu.sh'))
