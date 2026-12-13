@@ -43,6 +43,14 @@ in
   };
   hardware.amdgpu.initrd.enable = true;
 
+  # =======================================
+  # CPU boost off (fan buzz)
+  # =======================================
+  # Once warm, the fan buzzed briefly every few seconds at idle (~50°C). Most likely the fan
+  # controller kept switching speed around a temperature step. Linux can't see or set the fan,
+  # but with boost off the CPU tops out at 4.0 GHz instead of 5.2 GHz and idles cooler.
+  systemd.tmpfiles.rules = [ "w /sys/devices/system/cpu/cpufreq/boost - - - - 0" ];
+
   networking.hostName = "dev-box";
   my.ssh.defaultUser = "claude";
 
