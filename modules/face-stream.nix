@@ -29,7 +29,11 @@ in {
     wantedBy = [ "multi-user.target" ];
     after = [ "network-online.target" ];
     wants = [ "network-online.target" ];
-    environment = lib.optionalAttrs (cameraUrl != null) { CAMERA_URL = cameraUrl; };
+    environment = {
+      # uv's Python looks for /etc/ssl/cert.pem, which NixOS doesn't have, so HTTPS
+      # to Slack failed certificate checks until pointed at the system bundle
+      SSL_CERT_FILE = "/etc/ssl/certs/ca-certificates.crt";
+    } // lib.optionalAttrs (cameraUrl != null) { CAMERA_URL = cameraUrl; };
     serviceConfig = {
       User = user;
       WorkingDirectory = checkoutDir;
