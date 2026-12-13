@@ -37,7 +37,7 @@ in {
     serviceConfig = {
       User = user;
       WorkingDirectory = checkoutDir;
-      ExecStart = "${checkoutDir}/.venv/bin/uvicorn face_stream.api.app:create_app --factory --host 127.0.0.1 --port ${toString port}";
+      ExecStart = "${checkoutDir}/.venv/bin/uvicorn face_stream.api.app:create_app --factory --host 127.0.0.1 --port ${toString port} --timeout-graceful-shutdown 5";
       # "-": a missing file is fine (no Slack yet = the alert is only logged)
       EnvironmentFile = if environmentFile != null then environmentFile else "-${checkoutDir}/.env";
       # sets $STATE_DIRECTORY=/var/lib/face-stream (the alert remembers its last day there)
