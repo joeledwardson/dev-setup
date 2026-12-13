@@ -72,6 +72,34 @@ run = "./run-agent-monitor zed-web-client"
 notify = ["phone"]
 failures = ["+output:NEW_FINDING", "+output:AGENT_REPORTED_ERROR"]
 
+# One-off: tell me when the hyprwhspr-rs 0.3.35 bump (NixOS/nixpkgs#601735)
+# reaches nixos-unstable, which is what modules/nixos-dictation.nix uses.
+# A plain version check, no agent. Delete this task once it has fired.
+[tasks.hyprwhspr-nixos-unstable]
+description = "hyprwhspr-rs 0.3.35 available on nixos-unstable"
+cron = "0 */6 * * *"   # every 6 hours
+timeout = "2m"
+shell = "/bin/bash"
+working_dir = "."
+run = '''
+set -euo pipefail
+marker=/var/lib/runwisp/agent-alerts/hyprwhspr-nixos-unstable.notified
+url=https://raw.githubusercontent.com/NixOS/nixpkgs/nixos-unstable/pkgs/by-name/hy/hyprwhspr-rs/package.nix
+version=$(curl -fsS -m 30 "$url" | grep -m1 'version =' | cut -d'"' -f2)
+echo "nixos-unstable has hyprwhspr-rs $version"
+if [[ $version == 0.3.34 ]]; then
+  exit 0
+fi
+if [[ -f $marker ]]; then
+  echo "already notified; delete this task"
+  exit 0
+fi
+touch "$marker"
+echo "NEW_FINDING: hyprwhspr-rs $version is on nixos-unstable; run nix flake update nixpkgs-unstable"
+'''
+notify = ["phone"]
+failures = ["+output:NEW_FINDING"]
+
 [tasks.notification-test]
 description = "Force a test notification to verify the pipeline"
 shell = "/bin/bash"

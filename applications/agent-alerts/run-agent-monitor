@@ -47,6 +47,9 @@ if ! OLLAMA_API_KEY="$(cat "$OLLAMA_KEY_FILE")" \
   "$full_prompt" >"$raw" 2>"$errors"; then
   echo "opencode run failed:" >&2
   tail -n 50 "$errors" >&2
+  # With --format json, OpenCode reports its own errors (quota, auth, bad
+  # model) as events on stdout, not stderr.
+  jq -r 'select(.type == "error") | .error.message' "$raw" >&2 || true
   exit 1
 fi
 
