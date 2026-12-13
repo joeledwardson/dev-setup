@@ -10,22 +10,13 @@ let
   nodejs = pkgs.nodejs_22;
   paseoPackages = inputs.paseo.packages.${pkgs.stdenv.hostPlatform.system};
   upstream = paseoPackages.paseo;
-  # v0.18.2 ships nix/npm-deps.hash = sha256-34bUBmRm…, but the npm deps of the
-  # lockfile in that same tag fetch as sha256-vrmauZ6d…, so the fixed-output build
-  # fails with a hash mismatch before anything compiles. Pin the real hash and bump
-  # it with the version (set it to pkgs.lib.fakeHash to read the new one).
-  paseoWithDeps =
-    if upstream.version == "0.18.2" then
-      upstream.override { npmDepsHash = "sha256-vrmauZ6dprc1M88FePLIvVT6FhgnmS9HjHGzPcCypyk="; }
-    else upstream;
-  paseo = paseoWithDeps.overrideAttrs (old: {
+  paseo = upstream.overrideAttrs (old: {
     # Paseo's Nix build skips postinstall, which patches bottom-sheet before bundling the web UI.
     preBuild = (old.preBuild or "") + ''
       npm run postinstall
     '';
   });
-  # the desktop build reuses the daemon's npm-deps FOD, so it needs the same hash fix
-  paseoDesktop = (paseoPackages.desktop.override { paseo = paseoWithDeps; }).overrideAttrs (old: {
+  paseoDesktop = paseoPackages.desktop.overrideAttrs (old: {
     # Same reason as the daemon, but here it breaks the renderer outright: the electron
     # export bundles the web UI against unpatched deps, and the app dies on first render
     # with a minified React error #130 (undefined element type). Upstream issue #7673.
@@ -68,11 +59,13 @@ let
   # Imports only modules the daemon provides, so the unpacked npm artifact is the whole plugin.
   # 2.7.2 is the first release that writes its hooks from $HOME (tomgrin10/paseo-follow-up#589), which keeps the
   # dotbot-linked Claude and Codex hook files identical on every machine.
+  # 2.8.0-rc.3 (a pre-release): 2.8.0 stops Setup and What's new freezing Paseo when they open over one of
+  # Paseo's own dialogs. Move to 2.8.0 once it is stable.
   followUpTarball = pkgs.fetchurl {
-    url = "https://registry.npmjs.org/paseo-follow-up/-/paseo-follow-up-2.7.2.tgz";
-    hash = "sha256-+F/saBT1B1xcPT4WdaYCUqMYvOSfKZ5NBFUrPlo/q5s=";
+    url = "https://registry.npmjs.org/paseo-follow-up/-/paseo-follow-up-2.8.0-rc.3.tgz";
+    hash = "sha512-LmAMHDIh9ItamKeJ9lPLtSjYZe6e6Gc4O5IPIqsxz47crgocVPShxvuZ8G6MVoUrFZ1c12BT986cDJMU8X+wEw==";
   };
-  followUpPlugin = pkgs.runCommand "paseo-plugin-follow-up-2.7.2" { } ''
+  followUpPlugin = pkgs.runCommand "paseo-plugin-follow-up-2.8.0-rc.3" { } ''
     mkdir -p $out
     tar -xzf ${followUpTarball} -C $out --strip-components=1
   '';
