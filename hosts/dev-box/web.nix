@@ -6,15 +6,17 @@ let
   pagesHostName = "dev-pages.joels-netflix.com";
   paseoHostName = "dev-paseo.joels-netflix.com";
   usageHostName = "dev-usage.joels-netflix.com";
+  portDashHostName = "dev-port-dash.joels-netflix.com";
   dashboard = pkgs.callPackage ../../pkgs/opencode-dashboard.nix { };
   wispHostName = "dev-wisp.joels-netflix.com";
   openKnowledgeHostName = "dev-openknowledge.joels-netflix.com";
   # the docs folder openknowledge treats as its project
   docsDir = "/home/claude/openknowledge";
-  hostNames = [ pagesHostName paseoHostName usageHostName wispHostName openKnowledgeHostName ];
+  hostNames = [ pagesHostName paseoHostName usageHostName wispHostName openKnowledgeHostName portDashHostName ];
 in {
   imports = [
     (import ../../modules/pages.nix { hostName = pagesHostName; })
+    (import ../../modules/port-dash-remote.nix { hostName = portDashHostName; })
     # port from 9000 + crc32("paseo") % 900
     (import ../../modules/paseo.nix { hostName = paseoHostName; port = 9810; user = "claude"; desktop = true; })
     (import ../../modules/runwisp.nix { hostName = wispHostName; port = 9477; user = "claude"; })

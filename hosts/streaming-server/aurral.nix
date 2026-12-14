@@ -1,7 +1,7 @@
 { config, ... }:
 
 let
-  port = (builtins.fromTOML (builtins.readFile ../../.registered-ports.toml)).aurral;
+  port = 9263;
   hostname = "aurral.joels-netflix.com";
   stateDir = "${config.nixflix.stateDir}/aurral";
   musicDir = "${config.nixflix.mediaDir}/music";

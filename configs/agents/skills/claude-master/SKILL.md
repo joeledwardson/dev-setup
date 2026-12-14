@@ -82,20 +82,9 @@ Don't kill children unsolicited — the user may want to scroll back or resume. 
 tmux kill-session -t <session-name>
 ```
 
-## port-dash (always-on port dashboard)
+## port-dash
 
-After spawning or on startup, ensure `port-dash` is running. It lives at `http://<hostname>:9999`.
-
-Check if already up:
-```
-ss -tlnp | grep 9999
-```
-If not listening, start it:
-```
-tmux new-window -t claude-master -n cowork-port-dash -c ~
-tmux send-keys -t claude-master:cowork-port-dash '~/.local/bin/port-dash' Enter
-```
-Verify port 9999 is listening after a few seconds. Dashboard URL: `http://<hostname>:9999`
+To run Port Dash for development, use `task port-dash:serve` in the dev-setup checkout.
 
 ## Boundaries
 

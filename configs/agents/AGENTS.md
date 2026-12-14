@@ -64,14 +64,9 @@ is on.
   observability=base+3. Compute it once and write it into
   `justfile`/`docker-compose.yml`. Never hardcode conventional defaults, never
   auto-pick.
-- `9999` is reserved for `port-dash`. Every repo needs a
-  `.registered-ports.toml` at its root; that is how port-dash discovers services.
-  One line per service that has its own port:
-
-  ```toml
-  <service_name>         = <port_number>
-  <another_service_name> = <another_port_number>
-  ```
+- `9999` is reserved for `port-dash`, which discovers live TCP listeners on
+  Linux. If you find an old `.registered-ports.toml`, you can remove it once
+  nothing in that project reads it.
 
 - New project:
   `uv run python -c "import zlib; print(9000 + zlib.crc32(b'<project>') % 900)"`.

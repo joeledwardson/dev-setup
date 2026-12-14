@@ -9,6 +9,7 @@ let
   pagesHostName = "pages.${domain}";
   paseoHostName = "paseo.${domain}";
   beszelHostName = "beszel.${domain}";
+  portDashHostName = "worker207-port-dash.${domain}";
   # port from 9000 + crc32("homepage") % 900
   homepagePort = 9510;
   # port from 9000 + crc32("beszel") % 900
@@ -16,6 +17,7 @@ let
 in {
   imports = [
     (import ../../modules/pages.nix { hostName = pagesHostName; })
+    (import ../../modules/port-dash-remote.nix { hostName = portDashHostName; allowedClients = "10.144.0.0/16"; })
     # port from 9000 + crc32("paseo") % 900
     (import ../../modules/paseo.nix { hostName = paseoHostName; port = 9810; user = "claude"; desktop = true; })
   ];
@@ -99,6 +101,8 @@ in {
           { paseo = { href = "https://${paseoHostName}"; icon = "mdi-robot-happy-outline-#a78bfa"; description = "coding agents on worker207"; }; }
           { pages = { href = "https://${pagesHostName}"; icon = "mdi-web-#f472b6"; description = "html pages on worker207"; }; }
           { beszel = { href = "https://${beszelHostName}"; icon = "beszel.svg"; description = "work host metrics"; }; }
+          { local-port-dash = { href = "http://port-dash.localhost/"; icon = "mdi-lan-connect"; description = "ports on this device"; }; }
+          { worker207-port-dash = { href = "https://${portDashHostName}"; icon = "mdi-lan-connect"; description = "ports on worker207"; }; }
           # not a link: synapse has no web ui, the address gets typed into a client's homeserver box.
           # served by joel-desktop-work (hosts/joel-desktop-work/matrix-work.nix)
           { matrix = { icon = "matrix-synapse.svg"; description = "https://matrix.${domain}"; }; }

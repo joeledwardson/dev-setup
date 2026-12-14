@@ -111,7 +111,7 @@ Which surface(s) do you want first?
 
 - **Waybar badge** (recommended primary) — always-visible count + colour on your bar; tooltip lists each session `host/project → state`.
 - **CLI table** (`claude-mon status`) — for a terminal glance / scripting; comes essentially for free.
-- **HTTP dashboard** — a `port-dash`-style page aggregating all hosts, registered in `.registered-ports.toml` so it shows up at `:9999`. Best for the multi-machine view but the most work.
+- **HTTP dashboard** — a `port-dash`-style page aggregating all hosts. Best for the multi-machine view but the most work.
 
 Recommendation: ship **Waybar badge + CLI table** first (they share all the logic), add the HTTP dashboard in a second pass if the badge isn't enough for the SSH/multi-host case.
 
@@ -126,7 +126,6 @@ Recommendation: ship **Waybar badge + CLI table** first (they share all the logi
 | Zero-dep Python single-file tool | `configs/bin/port-dash` (`uv run` shebang) |
 | Waybar custom-module wiring + PATH shim | `configs/waybar/modules.json` `custom/focus` + `configs/hypr/scripts/waybar-focus.sh` |
 | Hyprland active-window / clients queries | `hyprctl activewindow -j`, `hyprctl clients -j` (used throughout `configs/hypr/scripts/`) |
-| Multi-host port registration | `.registered-ports.toml` + `port-dash` (only if HTTP surface chosen) |
 
 ---
 

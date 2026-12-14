@@ -84,7 +84,7 @@ let
     exec ${neovim}/bin/nvim "$@"
   '');
 in {
-  imports = [ ./ssh-client.nix ];
+  imports = [ ./ssh-client.nix ./port-dash.nix ];
   # Enable Magic SysRq keys for emergency recovery (Alt+SysRq+R/S/B etc).
   # Required for TTY/keyboard recovery when the compositor hard-hangs.
   boot.kernel.sysctl."kernel.sysrq" = 1;

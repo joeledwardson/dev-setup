@@ -3,6 +3,10 @@
 let
   domain = "joels-netflix.com";
 in {
+  imports = [
+    (import ../../modules/port-dash-remote.nix { hostName = "streaming-port-dash.${domain}"; })
+  ];
+
   # Cloudflare has a DNS-only wildcard `*` record pointing at this box's tailscale IP,
   # so these names only resolve to something reachable from inside the tailnet.
   # let's encrypt can't reach a 100.x address, so certs come via the DNS-01 challenge (cloudflare plugin + token)

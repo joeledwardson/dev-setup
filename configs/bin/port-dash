@@ -1,82 +1,275 @@
 #!/usr/bin/env -S uv run --quiet python
 # vim: set filetype=python :
-"""port-dash — port status dashboard at :9999. No deps."""
+"""Show the Linux host's live TCP listeners."""
+
+import argparse
+import http.client
 import http.server
-import os
+import json
+import re
 import socket
-import tomllib
+import ssl
+import subprocess
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from html import escape
 from pathlib import Path
 
-HOST = os.uname().nodename
+HOST = socket.gethostname()
+PROCESS = re.compile(r'\("([^"]*)",pid=(\d+),fd=\d+\)')
 
+# language=css
 STYLES = """
-body { font: 14px monospace; padding: 2rem; }
-table { border-collapse: collapse; }
-td { padding: .3rem 1.2rem .3rem 0; }
-tr.section td { padding-top: 1rem; border-bottom: 1px solid #888; font-weight: bold; }
-.dot { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; background: currentColor; }
-.dot.up { background: green; }
-.dot.down { background: red; }
-.dormant { color: #8c8c8c; }
-.dormant a { color: inherit; }
-.dormant .dot { background: transparent; box-shadow: inset 0 0 0 2px currentColor; }
+:root { color-scheme: light dark; }
+body { max-width: 64rem; margin: 2rem auto; padding: 0 1rem; font: 15px/1.5 system-ui, sans-serif; }
+h1 { margin: 0; font-size: 1.75rem; }
+h2 { margin: 2rem 0 .5rem; font-size: 1.1rem; }
+header p { margin: .1rem 0 0; }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th, td { padding: .45rem .75rem; border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+th { font-size: .85rem; }
+td:first-child { font-family: ui-monospace, monospace; white-space: nowrap; }
+[data-endpoint] { display: inline-block; width: .75em; height: .75em; border: 2px solid;
+    border-right-color: transparent; border-radius: 50%; }
+@media (prefers-reduced-motion: no-preference) {
+    [data-endpoint] { animation: spin 1s linear infinite; }
+}
+@keyframes spin { to { transform: rotate(1turn); } }
+"""
+
+# language=javascript
+BROWSER_LINKS_SCRIPT = """
+async function fillBrowserLinks() {
+    const pending = document.querySelectorAll('[data-endpoint]');
+    if (!pending.length) return;
+    try {
+        const response = await fetch('/browser-links');
+        if (!response.ok) throw new Error('Port checks failed');
+        const schemes = await response.json();
+        for (const cell of pending) {
+            const scheme = schemes[cell.dataset.endpoint];
+            if (scheme === 'http' || scheme === 'https') {
+                const link = document.createElement('a');
+                link.href = `${scheme}://${location.hostname}:${cell.dataset.port}/`;
+                link.textContent = 'Open';
+                cell.replaceWith(link);
+            } else {
+                cell.replaceWith('—');
+            }
+        }
+    } catch {
+        for (const cell of pending) cell.replaceWith('Check failed');
+    }
+}
+fillBrowserLinks();
 """
 
 
-def load_projects():
-    """Read every ~/<project>/.registered-ports.toml and probe each port.
-
-    Returns a list of (project_name, services) where services is a list of
-    (service_name, port, is_up).
-    """
-    projects = []
-    for ports_file in sorted(Path.home().glob("*/.registered-ports.toml")):
-        services = []
-        for service_name, port in tomllib.loads(ports_file.read_text()).items():
-            if not isinstance(port, int):
-                continue
-            is_up = socket.socket().connect_ex(("localhost", port)) == 0
-            services.append((service_name, port, is_up))
-        if services:
-            projects.append((ports_file.parent.name, services))
-    return projects
+@dataclass
+class Listener:
+    processes: dict[int, str] = field(default_factory=dict)
+    owner_missing: bool = False
 
 
-def render():
-    # projects where every port is down go first, marked (inactive)
-    projects = load_projects()
-    inactive = [p for p in projects if not any(is_up for _, _, is_up in p[1])]
-    active = [p for p in projects if p not in inactive]
+def load_listeners():
+    # -H omits the header and -O keeps each socket and its processes on one line.
+    result = subprocess.run(
+        ["ss", "-H", "-O", "-ltnp"], capture_output=True, text=True,
+        errors="replace", check=True, timeout=3,
+    )
+    listeners = {}
+    for line in result.stdout.splitlines():
+        columns = line.split(maxsplit=5)
+        if len(columns) < 5 or columns[0] != "LISTEN":
+            continue
+        address, separator, port = columns[3].rpartition(":")
+        if not separator or not port.isdecimal():
+            continue
 
-    project_groups = ""
-    for project_name, services in inactive + active:
-        is_active = any(is_up for _, _, is_up in services)
-        suffix = "" if is_active else " (inactive)"
-        rows = f"<tr class='section'><td colspan='3'>{project_name}{suffix}</td></tr>"
-        for service_name, port, is_up in services:
-            status = "up" if is_up else "down"
-            url = f"http://{HOST}:{port}"
-            rows += (
-                f"<tr><td><span class='dot {status}'></span></td>"
-                f"<td>{service_name}</td><td><a href='{url}'>{url}</a></td></tr>"
-            )
-        group_class = " class='dormant'" if not is_active else ""
-        project_groups += f"<tbody{group_class}>{rows}</tbody>"
-    return f"""<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="5">
-<style>{STYLES}</style>
-<h3>port dash — {HOST}</h3><table>{project_groups}</table>"""
+        # Several sockets can share an endpoint, for example with SO_REUSEPORT.
+        listener = listeners.setdefault((address, int(port)), Listener())
+        processes = PROCESS.findall(columns[5]) if len(columns) == 6 else []
+        if not processes:
+            listener.owner_missing = True
+        for name, pid in processes:
+            listener.processes[int(pid)] = name
+    return listeners
+
+
+def resolve_projects(listeners):
+    projects_by_pid = {}
+    projects_by_directory = {}
+    pids = {pid for listener in listeners.values() for pid in listener.processes}
+    for pid in sorted(pids):
+        try:
+            directory = Path(f"/proc/{pid}/cwd").readlink()
+        except OSError:
+            continue
+        if directory not in projects_by_directory:
+            try:
+                result = subprocess.run(
+                    ["git", "-C", str(directory), "rev-parse", "--show-toplevel"],
+                    capture_output=True, text=True, errors="replace", timeout=1,
+                )
+            except (OSError, subprocess.TimeoutExpired):
+                projects_by_directory[directory] = None
+            else:
+                projects_by_directory[directory] = (
+                    Path(result.stdout.removesuffix("\n")) if result.returncode == 0 else None
+                )
+        project = projects_by_directory[directory]
+        if project is not None:
+            projects_by_pid[pid] = project
+    return projects_by_pid
+
+
+def project_label(project):
+    if project is None:
+        return "Unknown"
+    if project.is_relative_to(Path.home()):
+        return f"~/{project.relative_to(Path.home())}"
+    return str(project)
+
+
+def probe_web_scheme(endpoint: tuple[str, int], tls: ssl.SSLContext) -> str | None:
+    address, port = endpoint
+    host = address.strip("[]")
+    if host in ("*", "0.0.0.0"):
+        host = "127.0.0.1"
+    elif host == "::":
+        host = "::1"
+    elif ":" not in host:
+        host = host.partition("%")[0]  # ss can append an interface, e.g. 127.0.0.53%lo.
+
+    for scheme in ("http", "https"):
+        if scheme == "http":
+            connection = http.client.HTTPConnection(host, port, timeout=3)
+        else:
+            connection = http.client.HTTPSConnection(host, port, timeout=3, context=tls)
+        try:
+            connection.request("GET", "/", headers={"User-Agent": "port-dash-probe"})
+            with connection.getresponse() as response:
+                if response.status == 200:
+                    return scheme
+        except (OSError, http.client.HTTPException):
+            pass
+        finally:
+            connection.close()
+    return None
+
+
+def browser_link(address: str, port: int, hostname: str) -> str:
+    # Use the host from the dashboard URL. A remote browser's localhost is its own machine.
+    reachable = address in ("*", "0.0.0.0", "[::]", hostname)
+    if hostname in ("localhost", "port-dash.localhost") and address in ("127.0.0.1", "[::1]"):
+        reachable = True
+    if not hostname or not reachable:
+        return "—"
+
+    return (f'<span data-endpoint="{escape(address)}:{port}" data-port="{port}" '
+            'role="img" aria-label="Checking for a web page" title="Checking for a web page"></span>')
+
+
+def render(hostname: str, listeners: dict[tuple[str, int], Listener]):
+    projects_by_pid = resolve_projects(listeners)
+    listener_rows = []
+
+    for (address, port), listener in listeners.items():
+        projects = {projects_by_pid.get(pid) for pid in listener.processes}
+        project = None
+        if len(projects) == 1 and not listener.owner_missing:
+            project = next(iter(projects))
+
+        process_names = [f"{name} ({pid})" for pid, name in sorted(listener.processes.items())]
+        if listener.owner_missing:
+            process_names.append("Unknown")
+        process = escape(", ".join(process_names))
+        label = project_label(project)
+        link = browser_link(address, port, hostname)
+        row = (f"<tr><td>{escape(address)}:{port}</td><td>{escape(label)}</td>"
+               f"<td>{process}</td><td>{link}</td></tr>")
+        listener_rows.append((project is None, label, port, address, row))
+
+    rows = "".join(row[-1] for row in sorted(listener_rows))
+    live_table = "<p>No TCP listeners found.</p>"
+    if rows:
+        live_table = (
+            '<div class="table-scroll"><table><thead><tr><th>Bind address</th>'
+            '<th>Git worktree</th><th>Process (PID)</th><th>Browser</th></tr></thead>'
+            f'<tbody>{rows}</tbody></table></div>'
+        )
+
+    # language=html
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Port dash · {escape(HOST)}</title>
+<style>{STYLES}</style></head>
+<body><header><h1>Port dash</h1><p>{escape(HOST)}</p></header>
+<main><h2>Listening TCP ports</h2>{live_table}</main>
+<script>{BROWSER_LINKS_SCRIPT}</script></body></html>"""
+
+
+def checked_schemes(listeners: dict[tuple[str, int], Listener]) -> dict[tuple[str, int], str | None]:
+    tls = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    tls.check_hostname = False
+    tls.verify_mode = ssl.CERT_NONE
+    with ThreadPoolExecutor(max_workers=8) as workers:
+        pending = {endpoint: workers.submit(probe_web_scheme, endpoint, tls) for endpoint in listeners}
+        return {endpoint: result.result() for endpoint, result in pending.items()}
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
-        body = render().encode()
+        if self.path not in ("/", "/browser-links"):
+            self.send_error(404)
+            return
+        # Our own probe needs only the status, so skip building the table.
+        if self.path == "/" and self.headers.get("User-Agent") == "port-dash-probe":
+            self.send_response(200)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        try:
+            listeners = load_listeners()
+            if self.path == "/browser-links":
+                schemes = {f"{address}:{port}": scheme for (address, port), scheme
+                           in checked_schemes(listeners).items() if scheme}
+                body = json.dumps(schemes).encode()
+                content_type = "application/json"
+            else:
+                host = re.fullmatch(r"(\[[a-fA-F0-9:.]+\]|[a-zA-Z0-9.-]+)(?::\d+)?", self.headers.get("Host", ""))
+                body = render(host[1] if host else "", listeners).encode()
+                content_type = "text/html; charset=utf-8"
+        except (OSError, subprocess.SubprocessError) as error:
+            self.log_error("Could not list TCP listeners: %s", error)
+            self.send_error(503, "Could not list TCP listeners with ss")
+            return
+
         self.send_response(200)
-        self.send_header("Content-Type", "text/html")
+        self.send_header("Content-Type", content_type)
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
 
-    def log_message(self, *args):
+    def log_request(self, *args):
         pass
 
 
-http.server.HTTPServer(("0.0.0.0", 9999), Handler).serve_forever()
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--bind", default="0.0.0.0", help="IPv4 address to bind")
+    parser.add_argument("--port", type=int, default=9999, help="HTTP port (0 for a free port)")
+    args = parser.parse_args()
+    if not 0 <= args.port <= 65535:
+        parser.error("--port must be between 0 and 65535")
+
+    with http.server.ThreadingHTTPServer((args.bind, args.port), Handler) as server:
+        print(f"Port dash listening on http://{args.bind}:{server.server_port}", flush=True)
+        server.serve_forever()
+
+
+if __name__ == "__main__":
+    main()

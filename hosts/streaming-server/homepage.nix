@@ -93,6 +93,9 @@ in {
         Infra = [
           (link { name = "gatus"; icon = "gatus.svg"; description = "uptime"; })
           (link { name = "beszel"; icon = "beszel.svg"; description = "host metrics"; })
+          { local-port-dash = { href = "http://port-dash.localhost/"; icon = "mdi-lan-connect"; description = "ports on this device"; }; }
+          (link { name = "streaming-port-dash"; icon = "mdi-lan-connect"; description = "ports on streaming-server"; })
+          (link { name = "dev-port-dash"; icon = "mdi-lan-connect"; description = "ports on dev-box"; })
         ];
       }
       {

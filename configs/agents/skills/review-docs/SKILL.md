@@ -33,10 +33,9 @@ Skip: `docs/appendix/` (reviews, ADRs), `docs/dev-log/` (append-only working not
 
 ## Step 0 — server
 
-Find the docs port:
-```bash
-grep -oP '(?<=(docs|frontend|mkdocs)\s*=\s*)\d+' .registered-ports.toml | head -1
-```
+Find the docs port in the project's launch command or configuration. If the
+server is already running, check `port-dash` or `ss -ltnp` for its listening
+port.
 
 If not responding, start mkdocs:
 ```bash
