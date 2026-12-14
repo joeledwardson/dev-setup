@@ -3,6 +3,7 @@
 {
   "cli_default_open_behavior": "existing_window",
   "default_open_behavior": "existing_window",
+  "soft_wrap": "editor_width",
   "auto_install_extensions": {
     "terraform": true,
     "git-firefly": true,
