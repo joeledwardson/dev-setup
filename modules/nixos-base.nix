@@ -317,13 +317,13 @@ in {
     ansible-lint
 
     ### unstable packages
+    pkgs-unstable.codex
+    pkgs-unstable.claude-code
     pkgs-unstable.opencode
     pkgs-unstable.postgres-language-server # connectionString argument only released recently
     pkgs-unstable.yazi # mediainfo plugin doesnt work with 25.05
     pkgs-unstable.zellij # v0.44.0 currently only available on unstable
-    pkgs-unstable.claude-code # pinned to nixpkgs master for latest version
     pkgs-unstable.gemini-cli # latest gemini
-    pkgs-unstable.codex
     pkgs-unstable.pi-coding-agent # `pi` harness (earendil-works/pi), upstream of oh-my-pi
     pkgs-unstable.goose-cli # goose coding agent (LLM harness); plain `goose` is the pressly DB migration tool
     pkgs-unstable.fzf # tmax complaining it wants v0.73+

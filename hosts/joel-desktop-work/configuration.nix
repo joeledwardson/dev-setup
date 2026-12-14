@@ -167,6 +167,13 @@ in
     wants = [ "nvidia-persistenced.service" ];
   };
 
+  # cache.nixos.org skips unfree CUDA builds, so ollama-cuda compiled from source on every unstable bump
+  # (https://wiki.nixos.org/wiki/CUDA)
+  nix.settings = {
+    extra-substituters = [ "https://cache.nixos-cuda.org" ];
+    extra-trusted-public-keys = [ "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M=" ];
+  };
+
   services.ollama = {
     enable = true;
     loadModels = [ "gpt-oss:20b" ];
