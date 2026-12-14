@@ -33,6 +33,13 @@ the final message is rejected unless it parses as `{"notices": [...]}`.
 | `zed-remote-sessions` | Mon 07:50 | do agent threads survive a disconnect and follow the user between machines |
 | `zed-web-client` | Mon 08:00 | is there a browser-hosted Zed |
 
+dev-box runs `runwisp.toml`. worker207 runs `worker207.toml` at
+`https://wisp.joels-stuff.co.uk`, with alerts going to the same Telegram channel:
+
+| Task | When | Question |
+|---|---|---|
+| `codex-astra-6-3-nixos-unstable` | every 6 hours | does the Codex on nixos-unstable know `gpt-6.3-astra` (one-off, no agent) |
+
 The Zed jobs read GitHub through `gh`, which is authenticated as
 `joels-claude-bot` under `/home/claude` on dev-box, so they need no token of
 their own. Each job sets `AGENT_ALERTS_STATE_DIR` to its own directory: findings

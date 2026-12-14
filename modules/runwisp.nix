@@ -1,5 +1,8 @@
-# RunWisp dashboard and scheduler for the dev-box agent alert jobs.
-{ hostName, port ? 9477, user ? "claude", configDir ? ../applications/agent-alerts }:
+# RunWisp dashboard and scheduler for the agent alert jobs.
+# Each host picks its own task list from applications/agent-alerts, so jobs never run twice.
+# Personal hosts use Tailscale. The work host supplies its office LAN range.
+{ hostName, port ? 9477, user ? "claude", configDir ? ../applications/agent-alerts, configName ? "runwisp.toml"
+, allowedClients ? "100.64.0.0/10 fd7a:115c:a1e0::/48" }:
 { config, pkgs, ... }:
 
 let
@@ -32,11 +35,11 @@ in {
 
     environment = {
       HOME = home;
-      RUNWISP_CONFIG = "${configDir}/runwisp.toml";
+      RUNWISP_CONFIG = "${configDir}/${configName}";
       RUNWISP_DATA = "/var/lib/runwisp";
       RUNWISP_HOST = "127.0.0.1";
       RUNWISP_PORT = toString port;
-      # Caddy limits this vhost to tailnet clients.
+      # Caddy limits this vhost to allowedClients.
       RUNWISP_AUTH = "off";
       AGENT_ALERTS_STATE_DIR = "/var/lib/runwisp/agent-alerts";
     };
@@ -53,8 +56,8 @@ in {
   };
 
   services.caddy.virtualHosts.${hostName}.extraConfig = ''
-    @tailnet remote_ip 100.64.0.0/10 fd7a:115c:a1e0::/48
-    handle @tailnet {
+    @allowed remote_ip ${allowedClients}
+    handle @allowed {
       reverse_proxy 127.0.0.1:${toString port}
     }
     handle {

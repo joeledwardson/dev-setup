@@ -10,6 +10,7 @@ let
   paseoHostName = "paseo.${domain}";
   beszelHostName = "beszel.${domain}";
   portDashHostName = "worker207-port-dash.${domain}";
+  wispHostName = "wisp.${domain}";
   # port from 9000 + crc32("homepage") % 900
   homepagePort = 9510;
   # port from 9000 + crc32("beszel") % 900
@@ -20,6 +21,8 @@ in {
     (import ../../modules/port-dash-remote.nix { hostName = portDashHostName; allowedClients = "10.144.0.0/16"; })
     # port from 9000 + crc32("paseo") % 900
     (import ../../modules/paseo.nix { hostName = paseoHostName; port = 9810; user = "claude"; desktop = true; })
+    # port from 9000 + crc32("runwisp") % 900. only the worker207 task list, dev-box runs the rest
+    (import ../../modules/runwisp.nix { hostName = wispHostName; port = 9445; user = "claude"; configName = "worker207.toml"; allowedClients = "10.144.0.0/16"; })
   ];
 
   # certs come via the DNS-01 challenge with the work Cloudflare token
@@ -101,6 +104,7 @@ in {
           { paseo = { href = "https://${paseoHostName}"; icon = "mdi-robot-happy-outline-#a78bfa"; description = "coding agents on worker207"; }; }
           { pages = { href = "https://${pagesHostName}"; icon = "mdi-web-#f472b6"; description = "html pages on worker207"; }; }
           { beszel = { href = "https://${beszelHostName}"; icon = "beszel.svg"; description = "work host metrics"; }; }
+          { wisp = { href = "https://${wispHostName}"; icon = "mdi-bell-ring-#fbbf24"; description = "scheduled alerts on worker207"; }; }
           { local-port-dash = { href = "http://port-dash.localhost/"; icon = "mdi-lan-connect"; description = "ports on this device"; }; }
           { worker207-port-dash = { href = "https://${portDashHostName}"; icon = "mdi-lan-connect"; description = "ports on worker207"; }; }
           # not a link: synapse has no web ui, the address gets typed into a client's homeserver box.
