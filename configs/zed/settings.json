@@ -157,5 +157,13 @@
       "panel.focused_border": "#66CCFF",
       "pane.focused_border": "#66CCFF"
     }
+  },
+  "context_servers": {
+    "vercel": {
+      "source": "custom",
+      "type": "http",
+      "url": "https://mcp.vercel.com",
+      "headers": {}
+    }
   }
 }

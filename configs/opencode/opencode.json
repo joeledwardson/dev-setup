@@ -32,6 +32,10 @@
       "agentmail": {
         "type": "remote",
         "url": "https://mcp.agentmail.to/mcp"
+      },
+      "vercel": {
+        "type": "remote",
+        "url": "https://mcp.vercel.com"
       }
     }
   }
