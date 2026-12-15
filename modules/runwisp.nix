@@ -41,6 +41,8 @@ in {
       RUNWISP_PORT = toString port;
       # Caddy limits this vhost to allowedClients.
       RUNWISP_AUTH = "off";
+      # Trust Caddy's X-Forwarded-* headers so RunWisp sees the real client address.
+      RUNWISP_TRUSTED_PROXIES = "127.0.0.1/32";
       AGENT_ALERTS_STATE_DIR = "/var/lib/runwisp/agent-alerts";
     };
 
