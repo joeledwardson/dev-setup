@@ -59,13 +59,12 @@ let
   # Imports only modules the daemon provides, so the unpacked npm artifact is the whole plugin.
   # 2.7.2 is the first release that writes its hooks from $HOME (tomgrin10/paseo-follow-up#589), which keeps the
   # dotbot-linked Claude and Codex hook files identical on every machine.
-  # 2.8.0-rc.3 (a pre-release): 2.8.0 stops Setup and What's new freezing Paseo when they open over one of
-  # Paseo's own dialogs. Move to 2.8.0 once it is stable.
+  # 2.8.0 stops Setup and What's new freezing Paseo when they open over one of Paseo's own dialogs.
   followUpTarball = pkgs.fetchurl {
-    url = "https://registry.npmjs.org/paseo-follow-up/-/paseo-follow-up-2.8.0-rc.3.tgz";
-    hash = "sha512-LmAMHDIh9ItamKeJ9lPLtSjYZe6e6Gc4O5IPIqsxz47crgocVPShxvuZ8G6MVoUrFZ1c12BT986cDJMU8X+wEw==";
+    url = "https://registry.npmjs.org/paseo-follow-up/-/paseo-follow-up-2.8.1.tgz";
+    hash = "sha512-/TFap8pudVxMqvCVpCm1MVT8fMyF4rn/9BMofAVcXwZmFTYGAosukNjsn883JEd4Srx4VSHYJmQBOCPHdYX+UA==";
   };
-  followUpPlugin = pkgs.runCommand "paseo-plugin-follow-up-2.8.0-rc.3" { } ''
+  followUpPlugin = pkgs.runCommand "paseo-plugin-follow-up-2.8.1" { } ''
     mkdir -p $out
     tar -xzf ${followUpTarball} -C $out --strip-components=1
   '';
