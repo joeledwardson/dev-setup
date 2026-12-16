@@ -151,6 +151,15 @@ in
   services.gvfs.enable = true; # mount, trash, and other functionalities
   services.tumbler.enable = true; # thumbnail support for images
 
+  # System-wide xfconf defaults; values in ~/.config/xfce4/xfconf override these
+  environment.etc."xdg/xfce4/xfconf/xfce-perchannel-xml/thunar.xml".text = ''
+    <?xml version="1.0" encoding="UTF-8"?>
+    <channel name="thunar" version="1.0">
+      <property name="last-sort-column" type="string" value="THUNAR_COLUMN_DATE_MODIFIED"/>
+      <property name="last-sort-order" type="string" value="GTK_SORT_DESCENDING"/>
+    </channel>
+  '';
+
   # add qt styling
   qt = {
     enable = true;
