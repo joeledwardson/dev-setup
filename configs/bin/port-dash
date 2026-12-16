@@ -52,6 +52,8 @@ async function fillBrowserLinks() {
             if (scheme === 'http' || scheme === 'https') {
                 const link = document.createElement('a');
                 link.href = `${scheme}://${location.hostname}:${cell.dataset.port}/`;
+                link.target = '_blank';
+                link.rel = 'noopener';
                 link.textContent = 'Open';
                 cell.replaceWith(link);
             } else {
