@@ -28,6 +28,7 @@ the final message is rejected unless it parses as `{"notices": [...]}`.
 | Task | When | Question |
 |---|---|---|
 | `lotr` | Sun 09:00 | future Lord of the Rings concerts at the Royal Albert Hall |
+| `we-saw-that` | every 15 min | are "We Saw That" tickets for 2 back on sale at Top Secret Comedy Club Kingsway (FIXR, no agent) |
 | `zed-keyboard-prompts` | Mon 07:30 | can dialogs and "install this extension?" prompts be answered by keyboard |
 | `zed-extension-install` | Mon 07:40 | can extensions and ACP agents be installed without a mouse |
 | `zed-remote-sessions` | Mon 07:50 | do agent threads survive a disconnect and follow the user between machines |

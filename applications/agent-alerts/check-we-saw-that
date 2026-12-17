@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+# Alert when "We Saw That" (Andrew Mensah & Gbemi Oladipo) at Top Secret Comedy
+# Club Kingsway has tickets back on sale for 2 people.
+#
+# Tickets are sold on FIXR. Its public API says whether each ticket type is sold
+# out and how many one order may hold, but not how many seats are left. So "2
+# seats" means: a ticket type is on sale and lets one order hold at least 2.
+set -euo pipefail
+
+ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+
+# FIXR venue 23843 is "The Top Secret Comedy Club (23 Kingsway)". The feed lists
+# its future events, 21 per page; event pages carry per-ticket-type flags.
+VENUE_FEED="https://api.fixr.co/api/v2/app/venue/23843/event?limit=21"
+EVENT_API="https://api.fixr.co/api/v2/app/event"
+SEATS=2
+# FIXR's Cloudflare rejects requests without browser-like headers and rate
+# limits bursts, so pause between pages and back off on HTTP 429.
+USER_AGENT="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36"
+PAUSE_SECONDS=5
+
+STATE_DIR=${AGENT_ALERTS_STATE_DIR:-$ROOT/notified/we-saw-that}
+mkdir -p "$STATE_DIR"
+export TZ=Europe/London
+
+fixr_get() {
+  local url=$1
+  local body code attempt
+  body=$(mktemp)
+  for attempt in 1 2 3 4; do
+    code=$(curl -sS -m 30 -o "$body" -w '%{http_code}' \
+      -A "$USER_AGENT" \
+      -H "Accept: application/json" \
+      -H "Origin: https://fixr.co" \
+      -H "Referer: https://fixr.co/" \
+      "$url") || code=000
+    if [[ $code == 200 ]]; then
+      cat "$body"
+      rm -f "$body"
+      return 0
+    fi
+    if [[ $code != 429 && $code != 000 ]]; then
+      break
+    fi
+    echo "FIXR returned HTTP $code (attempt $attempt), waiting 60s" >&2
+    sleep 60
+  done
+  echo "FIXR returned HTTP $code for $url" >&2
+  rm -f "$body"
+  return 1
+}
+
+# Collect every "We Saw That" event from the venue feed.
+shows=$(mktemp)
+trap 'rm -f "$shows"' EXIT
+url=$VENUE_FEED
+while [[ -n $url ]]; do
+  page=$(fixr_get "$url")
+  jq -c '.data[] | select(.name | ascii_downcase | contains("we saw that"))' <<<"$page" >>"$shows"
+  url=$(jq -r '.next // empty' <<<"$page")
+  if [[ -n $url ]]; then
+    sleep "$PAUSE_SECONDS"
+  fi
+done
+
+# No matches means the show was renamed, moved venue or the feed changed shape.
+if [[ ! -s $shows ]]; then
+  echo "AGENT_REPORTED_ERROR: no \"We Saw That\" events in the FIXR feed for Top Secret Kingsway" >&2
+  exit 1
+fi
+
+while read -r show; do
+  id=$(jq -r '.id' <<<"$show")
+  date=$(jq -r '.open_time | strflocaltime("%a %d %b %Y")' <<<"$show")
+  link=$(jq -r '.share_url' <<<"$show")
+  marker="$STATE_DIR/$id"
+
+  if [[ $(jq -r '.sold_out' <<<"$show") == true ]]; then
+    echo "$date: sold out"
+    # Forget an earlier alert so the next release of returns alerts again.
+    rm -f "$marker"
+    continue
+  fi
+
+  sleep "$PAUSE_SECONDS"
+  event=$(fixr_get "$EVENT_API/$id")
+  # Ticket types anyone can buy now, with room for SEATS in one order.
+  # max_per_user is null when FIXR sets no per-order limit.
+  on_sale=$(jq -r --argjson seats "$SEATS" '
+    [.tickets[]
+      | select(.sold_out == false)
+      | select(.expired == false)
+      | select(.not_yet_valid == false)
+      | select(.promo_code_required == false)
+      | select(.max_per_user == null or .max_per_user >= $seats)
+      | "\(.name) £\(.charges.total.amount)"]
+    | join(", ")' <<<"$event")
+
+  if [[ -z $on_sale ]]; then
+    echo "$date: not sold out, but no ticket type allows $SEATS per order"
+    rm -f "$marker"
+    continue
+  fi
+
+  if [[ -f $marker ]]; then
+    echo "$date: on sale (already alerted): $on_sale"
+    continue
+  fi
+
+  touch "$marker"
+  echo "NEW_FINDING: We Saw That tickets on sale for $date: $on_sale"
+  echo "  $link"
+done <"$shows"

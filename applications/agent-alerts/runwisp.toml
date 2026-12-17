@@ -20,6 +20,19 @@ run = "./run-agent-monitor lotr"
 notify = ["phone"]
 failures = ["+output:NEW_FINDING", "+output:AGENT_REPORTED_ERROR"]
 
+# Returned tickets for a sold-out show go fast, so poll FIXR directly, no agent.
+# Alerts once per release; a date that sells out again can alert again.
+[tasks.we-saw-that]
+description = "\"We Saw That\" tickets for 2 back on sale at Top Secret Comedy Club Kingsway"
+cron = "*/15 * * * *"   # every 15 minutes
+timeout = "10m"
+shell = "/bin/bash"
+working_dir = "."
+env = { AGENT_ALERTS_STATE_DIR = "/var/lib/runwisp/agent-alerts/we-saw-that" }
+run = "./check-we-saw-that"
+notify = ["phone"]
+failures = ["+output:NEW_FINDING", "+output:AGENT_REPORTED_ERROR"]
+
 # Zed feature tracking — one weekly job per question, staggered so the alerts
 # arrive in order. Each job keeps its own dedupe state so the same release can
 # be reported by two jobs without one of them suppressing the other.
