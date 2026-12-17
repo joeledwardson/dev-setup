@@ -69,6 +69,10 @@
     ### keyboards
     qmk
 
+    ### security keys
+    yubikey-manager # ykman
+    libfido2 # fido2-token, any brand
+
     ### utilities
     scrcpy # android screen copy tool
     # TODO: nomachine currently broken on nixos, hash mismatch
