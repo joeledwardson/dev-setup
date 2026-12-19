@@ -9,7 +9,8 @@ in {
   systemd.services.port-dash = {
     description = "Port Dash local listener dashboard";
     wantedBy = [ "multi-user.target" ];
-    path = [ pkgs.git pkgs.iproute2 ];
+    path = [ pkgs.git pkgs.iproute2 ]
+      ++ lib.optional config.services.tailscale.enable config.services.tailscale.package;
     serviceConfig = {
       User = config.my.ssh.defaultUser;
       ExecStart = "${pkgs.python3}/bin/python3 ${../configs/bin/port-dash} --bind 127.0.0.1 --port 9999";

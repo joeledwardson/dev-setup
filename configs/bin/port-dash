@@ -161,11 +161,73 @@ def probe_web_scheme(endpoint: tuple[str, int], tls: ssl.SSLContext) -> str | No
     return None
 
 
-def browser_link(address: str, port: int, hostname: str) -> str:
+def tailscale_links(listeners) -> dict[tuple[str, int], str]:
+    # Serve routes by hostname. Probing the raw Tailscale IP can return 404.
+    frontends = {}
+    for address, port in listeners:
+        if address.endswith("%tailscale0"):
+            frontends.setdefault(port, []).append(address)
+    if not frontends:
+        return {}
+
+    try:
+        result = subprocess.run(
+            ["tailscale", "serve", "status", "--json"],
+            capture_output=True, check=True, timeout=2,
+        )
+        config = json.loads(result.stdout)
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return {}
+
+    # https://tailscale.com/docs/reference/tailscale-cli/serve
+    if not isinstance(config, dict):
+        return {}
+    ports = config.get("TCP")
+    routes = config.get("Web")
+    if not isinstance(ports, dict) or not isinstance(routes, dict):
+        return {}
+
+    links = {}
+    for authority, route in routes.items():
+        endpoint = re.fullmatch(r"[a-zA-Z0-9.-]+:([0-9]{1,5})", authority)
+        if not endpoint:
+            continue
+        port = int(endpoint[1])
+        if port not in frontends:
+            continue
+        match ports.get(endpoint[1]):
+            case {"HTTPS": True}:
+                scheme = "https"
+            case {"HTTP": True}:
+                scheme = "http"
+            case _:
+                continue
+        match route:
+            case {"Handlers": {"/": {"Proxy": str(proxy)}}}:
+                url = f"{scheme}://{authority}/"
+            case _:
+                continue
+        for address in frontends[port]:
+            links[address, port] = url
+
+        backend = re.fullmatch(r"https?://(127\.0\.0\.1|localhost|\[::1\]):([0-9]{1,5})/?", proxy)
+        if not backend:
+            continue
+        address = "127.0.0.1" if backend[1] == "localhost" else backend[1]
+        local_port = int(backend[2])
+        # Several Serve ports can forward to one app. Prefer its own port.
+        if port == local_port or (address, local_port) not in links:
+            links[address, local_port] = url
+    return links
+
+
+def browser_link(address: str, port: int, hostname: str, serve_url: str | None = None) -> str:
     # Use the host from the dashboard URL. A remote browser's localhost is its own machine.
     reachable = address in ("*", "0.0.0.0", "[::]", hostname)
     if hostname in ("localhost", "port-dash.localhost") and address in ("127.0.0.1", "[::1]"):
         reachable = True
+    elif serve_url:
+        return f'<a href="{escape(serve_url)}" target="_blank" rel="noopener">Open</a>'
     if not hostname or not reachable:
         return "—"
 
@@ -175,6 +237,7 @@ def browser_link(address: str, port: int, hostname: str) -> str:
 
 def render(hostname: str, listeners: dict[tuple[str, int], Listener]):
     projects_by_pid = resolve_projects(listeners)
+    serve_links = tailscale_links(listeners)
     listener_rows = []
 
     for (address, port), listener in listeners.items():
@@ -188,7 +251,7 @@ def render(hostname: str, listeners: dict[tuple[str, int], Listener]):
             process_names.append("Unknown")
         process = escape(", ".join(process_names))
         label = project_label(project)
-        link = browser_link(address, port, hostname)
+        link = browser_link(address, port, hostname, serve_links.get((address, port)))
         row = (f"<tr><td>{escape(address)}:{port}</td><td>{escape(label)}</td>"
                f"<td>{process}</td><td>{link}</td></tr>")
         listener_rows.append((project is None, label, port, address, row))
