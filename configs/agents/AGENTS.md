@@ -75,6 +75,14 @@ is on.
 - Dev servers run in named cowork panes (`<project>-<service>`). List the panes
   and reuse one before spawning a new pane.
 
+## Paseo projects
+
+- Every Paseo project should have a recognisable icon. Paseo picks it up from a
+  `favicon.svg`/`icon.png` in the repo root, `public/`, `static/` or `assets/`.
+- When opening a project that has none, add a small hand-drawn `favicon.svg`
+  that fits the project (a shape, not an emoji glyph, which depends on fonts)
+  and commit it to that repo.
+
 ## Pages
 
 - If `$PAGES_URL` is set (worker207, dev-box, streaming-server), anything better shown
