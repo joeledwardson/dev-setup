@@ -85,6 +85,19 @@ run = "./run-agent-monitor zed-web-client"
 notify = ["phone"]
 failures = ["+output:NEW_FINDING", "+output:AGENT_REPORTED_ERROR"]
 
+# Paseo has no setting to hide the "Set up worktree scripts" sidebar banner.
+# Delete this task once a release adds one and it is set in configs/paseo or modules/paseo.nix.
+[tasks.paseo-worktree-banner]
+description = "Paseo setting to turn off the \"Set up worktree scripts\" sidebar banner"
+cron = "10 8 * * 1"   # 08:10 every Monday
+timeout = "20m"
+shell = "/bin/bash"
+working_dir = "."
+env = { AGENT_ALERTS_STATE_DIR = "/var/lib/runwisp/agent-alerts/paseo-worktree-banner" }
+run = "./run-agent-monitor paseo-worktree-banner"
+notify = ["phone"]
+failures = ["+output:NEW_FINDING", "+output:AGENT_REPORTED_ERROR"]
+
 # One-off: tell me when the hyprwhspr-rs 0.3.35 bump (NixOS/nixpkgs#601735)
 # reaches nixos-unstable, which is what modules/nixos-dictation.nix uses.
 # A plain version check, no agent. Delete this task once it has fired.

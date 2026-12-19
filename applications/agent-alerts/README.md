@@ -33,6 +33,7 @@ the final message is rejected unless it parses as `{"notices": [...]}`.
 | `zed-extension-install` | Mon 07:40 | can extensions and ACP agents be installed without a mouse |
 | `zed-remote-sessions` | Mon 07:50 | do agent threads survive a disconnect and follow the user between machines |
 | `zed-web-client` | Mon 08:00 | is there a browser-hosted Zed |
+| `paseo-worktree-banner` | Mon 08:10 | can Paseo's "Set up worktree scripts" banner be turned off by a setting |
 
 dev-box runs `runwisp.toml`. worker207 runs `worker207.toml` at
 `https://wisp.joels-stuff.co.uk`, with alerts going to the same Telegram channel.
