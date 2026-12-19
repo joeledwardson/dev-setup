@@ -12,6 +12,8 @@
 let
   ssh-keys = import ../../secrets/host-keys.nix;
   user-keys = import ../../secrets/user-keys.nix;
+  # TEMPORARY: only used by the "Temporary: NetBird for work" block
+  work = import ../../modules/work-network.nix;
 in
 {
   imports = [
@@ -46,6 +48,17 @@ in
   # `sudo tailscale set --netfilter-mode=on` once after dropping this.
   services.tailscale.extraSetFlags = [ "--netfilter-mode=nodivert" ];
   networking.firewall.trustedInterfaces = [ "tailscale0" ];
+
+  # Work machines by their office-LAN address (NetBird routes 10.144.0.0/16).
+  # Without these, NetBird DNS answers with the machine's own NetBird peer IP,
+  # which only works while that machine's NetBird client is connected.
+  # Same entries as modules/nixos-work.nix, which isn't imported here because it
+  # would also enrol this laptop in the work Beszel hub.
+  networking.hosts = {
+    ${work.joels-mac-mini} = [ "joels-mac-mini" ];
+    ${work.joel-desktop-work} = [ "joel-desktop-work" ];
+    ${work.worker207} = [ "worker207" ];
+  };
 
   # boot configuration
   boot.loader = {
