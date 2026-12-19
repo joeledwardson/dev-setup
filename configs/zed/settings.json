@@ -56,6 +56,23 @@
           ]
         }
       ]
+    },
+    {
+      "host": "dev-box",
+      "args": [],
+      "projects": [
+        {
+          "paths": [
+            "/home/claude/browser-arcade/./"
+          ]
+        }
+      ]
+    },
+    {
+      "host": "dev-box",
+      "username": "claude",
+      "args": [],
+      "projects": []
     }
   ],
   "use_system_path_prompts": false,
