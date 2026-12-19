@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=VNC: Dev Box
+Comment=Connect to Dev Box using Remmina
+Icon=org.remmina.Remmina
+Exec=sh -c 'remmina -c "$HOME/.local/share/remmina/personal_vnc_dev-box_dev-box.remmina"'
+Categories=Network;RemoteAccess;
+Keywords=Remmina;VNC;Remote;Dev Box;
+Terminal=false
+StartupNotify=true
