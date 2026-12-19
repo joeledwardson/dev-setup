@@ -1,0 +1,6 @@
+[remmina]
+group=personal
+name=dev-box
+protocol=VNC
+server=dev-box
+username=claude
