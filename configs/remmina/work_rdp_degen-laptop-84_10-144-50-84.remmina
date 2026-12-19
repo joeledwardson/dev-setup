@@ -1,0 +1,6 @@
+[remmina]
+group=work
+name=degen laptop 84
+protocol=RDP
+server=10.144.50.84
+username=mobile
