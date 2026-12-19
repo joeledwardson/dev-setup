@@ -10,9 +10,11 @@ let
   dashboard = pkgs.callPackage ../../pkgs/opencode-dashboard.nix { };
   wispHostName = "dev-wisp.joels-netflix.com";
   openKnowledgeHostName = "dev-openknowledge.joels-netflix.com";
+  # face-stream camera service (trial of the worker207 setup, Joel's USB camera via jollof-home)
+  cameraHostName = "camera.joels-netflix.com";
   # the docs folder openknowledge treats as its project
   docsDir = "/home/claude/openknowledge";
-  hostNames = [ pagesHostName paseoHostName usageHostName wispHostName openKnowledgeHostName portDashHostName ];
+  hostNames = [ pagesHostName paseoHostName usageHostName wispHostName openKnowledgeHostName portDashHostName cameraHostName ];
 in {
   imports = [
     (import ../../modules/pages.nix { hostName = pagesHostName; })
@@ -22,6 +24,8 @@ in {
     (import ../../modules/runwisp.nix { hostName = wispHostName; port = 9477; user = "claude"; })
     # port from 9000 + crc32("open-knowledge") % 900
     (import ../../modules/open-knowledge.nix { hostName = openKnowledgeHostName; port = 9573; vaultDir = docsDir; user = "claude"; })
+    # port from 9000 + crc32("face-stream-service") % 900; Slack webhook from /srv/face-stream/.env for now
+    (import ../../modules/face-stream.nix { hostName = cameraHostName; port = 9647; cameraUrl = "rtsp://192.168.1.108:8554/stream"; tailnetOnly = true; })
   ];
 
   # these names only resolve inside the tailnet. let's encrypt can't reach a 100.x address,
