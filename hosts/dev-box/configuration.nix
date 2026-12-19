@@ -1,5 +1,5 @@
 # Sandbox box with a desktop (Minisforum mini PC "mobile 20", behind the PiKVM). Replaced pi-box.
-{ commonGroups, ... }:
+{ pkgs, lib, commonGroups, ... }:
 let
   ssh-keys = import ../../secrets/host-keys.nix;
   user-keys = import ../../secrets/user-keys.nix;
@@ -72,4 +72,45 @@ in
     "root"
     "claude"
   ];
+
+  # =======================================
+  # Remote desktop (same setup as worker207)
+  # =======================================
+  # connect with `remmina -c vnc://claude@dev-box`
+  environment.systemPackages = [ pkgs.wayvnc ];
+
+  # wayvnc has no password, so only open it to the tailnet, not the home LAN
+  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 5900 ];
+
+  # auto-start wayvnc when Hyprland is running
+  systemd.user.services.wayvnc = {
+    description = "wayvnc VNC server";
+    after = [ "graphical-session.target" ];
+    wantedBy = [ "graphical-session.target" ];
+    serviceConfig = {
+      ExecStart = "${pkgs.wayvnc}/bin/wayvnc 0.0.0.0";
+      Restart = "on-failure";
+      RestartSec = 3;
+    };
+  };
+
+  # target box with autologin → keyring can never unlock at login; only the client needs it (remmina)
+  services.gnome.gnome-keyring.enable = lib.mkForce false;
+  security.pam.services.greetd.enableGnomeKeyring = lib.mkForce false; # else PAM auto_starts the daemon anyway
+
+  # auto-login claude and launch Hyprland via UWSM (activates graphical-session.target)
+  services.greetd = {
+    enable = true;
+    settings = {
+      initial_session = {
+        command = "uwsm start hyprland-uwsm.desktop";
+        user = "claude";
+      };
+      # mkForce: override nixos-extended-desktop's tuigreet prompt, this box has no one at the keyboard
+      default_session = lib.mkForce {
+        command = "uwsm start hyprland-uwsm.desktop";
+        user = "claude";
+      };
+    };
+  };
 }
