@@ -24,7 +24,28 @@ in
     # port from 9000 + crc32("paseo") % 900
     # no caddy here: open http://localhost:9810 directly, browsers treat localhost as secure
     (import ../../modules/paseo.nix { hostName = "localhost"; port = 9810; user = "jollof"; desktop = true; })
+    # TEMPORARY (added 2026-12-19): see "Temporary: NetBird for work" below
+    (import ../../modules/nixos-netbird.nix { tray = true; })
   ];
+
+  # =======================================
+  # Temporary: NetBird for work
+  # =======================================
+  # Personal devices are meant to be Tailscale only. This laptop runs NetBird as
+  # well while it is used for work. Remove this block and the netbird import
+  # above once it isn't.
+  #
+  # Both VPNs hand out 100.64.0.0/10 addresses (work NetBird peers are
+  # 100.91.0.0/16). Tailscale's own firewall drops any 100.64.0.0/10 packet
+  # that didn't arrive on tailscale0, which silently kills NetBird peer traffic.
+  # nodivert keeps Tailscale's rules out of the firewall, so the NixOS firewall
+  # decides instead, and trusting tailscale0 keeps tailnet access as it was.
+  # https://tailscale.com/docs/reference/netfilter-modes
+  #
+  # When removing: the mode persists in tailscaled's state, so run
+  # `sudo tailscale set --netfilter-mode=on` once after dropping this.
+  services.tailscale.extraSetFlags = [ "--netfilter-mode=nodivert" ];
+  networking.firewall.trustedInterfaces = [ "tailscale0" ];
 
   # boot configuration
   boot.loader = {
