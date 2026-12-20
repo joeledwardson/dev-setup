@@ -83,7 +83,7 @@
   "agent_servers": {
     "codex-acp": {
       "default_config_options": {
-        "model": "gpt-6.2-sol",
+        "model": "gpt-6.3-astra",
         "reasoning_effort": "medium",
         "mode": "agent-full-access"
       },
