@@ -9,6 +9,8 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     paseo.url = "github:getpaseo/paseo/v0.21.3";
+    # Update on dev-box. Only the module directory should enter the store, never the face photos.
+    face-stream.url = "path:/home/claude/facial-recognition/nix";
     nix-darwin = {
       url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -53,6 +55,8 @@
       mkArgs = sys: {
         pkgs-unstable = mkPkgs sys;
         inherit inputs commonGroups;
+        # Other hosts need dev-box's SSH details without loading its private face-stream input.
+        sshHostConfigs.dev-box = import ./hosts/dev-box/identity.nix;
       };
     in {
       nixosConfigurations = {

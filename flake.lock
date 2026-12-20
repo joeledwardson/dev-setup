@@ -82,6 +82,18 @@
         "type": "github"
       }
     },
+    "face-stream": {
+      "locked": {
+        "lastModified": 1797787308,
+        "narHash": "sha256-ex3DvNLGWUWJYs4xTil58I4FWIqsW8nwdNEH2voEliw=",
+        "path": "/home/claude/facial-recognition/nix",
+        "type": "path"
+      },
+      "original": {
+        "path": "/home/claude/facial-recognition/nix",
+        "type": "path"
+      }
+    },
     "flake-parts": {
       "inputs": {
         "nixpkgs-lib": [
@@ -342,6 +354,7 @@
       "inputs": {
         "agenix": "agenix",
         "bootvine": "bootvine",
+        "face-stream": "face-stream",
         "neru": "neru",
         "nix-darwin": "nix-darwin",
         "nixarr": "nixarr",

@@ -3,6 +3,7 @@
   config,
   lib,
   inputs,
+  sshHostConfigs,
   ...
 }:
 let
@@ -14,7 +15,7 @@ let
   configs = map (
     name:
     let
-      cfg = nixosConfigurations.${name}.config;
+      cfg = sshHostConfigs.${name} or nixosConfigurations.${name}.config;
     in
     {
       host = cfg.networking.hostName;

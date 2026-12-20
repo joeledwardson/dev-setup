@@ -1,6 +1,6 @@
 # home dev services on the tailnet: paseo, pages, RunWisp agent alerts, OpenKnowledge and the usage dashboard
 # this box points its own DNS records at its tailscale IP and gets its own certs, so nothing here depends on streaming-server
-{ pkgs, lib, config, ... }:
+{ pkgs, lib, config, inputs, ... }:
 
 let
   pagesHostName = "dev-pages.joels-netflix.com";
@@ -27,8 +27,16 @@ in {
       allowedClients = tailnet;
     })
     (import ./open-knowledge.nix { hostName = openKnowledgeHostName; })
-    (import ./face-stream.nix { hostName = cameraHostName; inherit tailnet; })
+    inputs.face-stream.nixosModules.default
   ];
+
+  services.face-stream = {
+    enable = true;
+    user = "claude";
+    hostName = cameraHostName;
+    cameraUrl = "rtsp://192.168.1.108:8554/stream";
+    tailnetOnly = true;
+  };
 
   # these names only resolve inside the tailnet. let's encrypt can't reach a 100.x address,
   # so certs come via the DNS-01 challenge (cloudflare plugin + token)
