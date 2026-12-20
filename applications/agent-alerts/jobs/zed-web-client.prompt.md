@@ -12,13 +12,13 @@ Fire when any of:
 Not counted: GPUI in WASM, `gpui_web` work or renderer-only PRs with nothing to open; a plan with nothing to try; a webview inside Zed.
 
 Sources. `gh` is authenticated; never print the token.
-- Roadmap: `curl -s https://zed.dev/roadmap` — find "Zed on the Web" and its status label.
+- Roadmap: find "Zed on the Web" and its status in the supplied roadmap.
 - Releases:
   `for t in $(gh release list --repo zed-industries/zed --exclude-pre-releases --limit 5 --json tagName --jq '.[].tagName'); do gh release view "$t" --repo zed-industries/zed --json tagName,publishedAt,url,body; done`
   Sweep for: web, browser, wasm, WebAssembly, hosted.
 - Work in progress: `gh search prs --repo zed-industries/zed --limit 10 "web wasm"`, and discussion 60629:
   `gh api graphql -f query='{repository(owner:"zed-industries",name:"zed"){discussion(number:60629){closed closedAt title url}}}'`.
-- Blog: `curl -s https://zed.dev/blog`.
+- Blog and Delta announcements: use the supplied pages.
 - Third party: `gh release list --repo zee295/zed --limit 5`, ignore it if it fails.
 
 Finding: `kind` finding, `severity` info, `id` `zed-web-client/<roadmap item or URL>`,

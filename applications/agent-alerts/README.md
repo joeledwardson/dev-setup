@@ -16,12 +16,30 @@ failures = ["+output:NEW_FINDING", "+output:AGENT_REPORTED_ERROR"]
 - Agent startup errors, timeouts and host failures → RunWisp's own Telegram notifier
 
 Add a new monitor by creating a prompt in `jobs/` and a matching task in
-`runwisp.toml`. Test it with `./run-agent-monitor <name> --force`.
+`runwisp.toml`. The `--force` flag sends a real Telegram notification.
 
 The runner uses OpenCode with `ollama-cloud/deepseek-v4.1-flash` and the key at
 `/run/agenix/ollama-api-key`; override the model with `AGENT_ALERTS_MODEL`.
 OpenCode has no JSON Schema enforcement, so the prompt carries the schema and
 the final message is rejected unless it parses as `{"notices": [...]}`.
+
+## Browser checks
+
+On dev-box, LOTR reads the visible Films in Concert listings in the Brave
+session managed by `agent-browser.service`. The remote sessions and web client
+checks read the Zed blog and Delta in Brave. The web client check also reads
+the roadmap. GitHub checks still use `gh`.
+
+Monday jobs start 30 minutes apart with a 20-minute timeout. Browser reads
+take a shared lock, use their own tab and close it before OpenCode starts.
+If Brave is down or a required page fails to load, the job reports an error.
+
+To test without sending alerts or marking findings as seen, run from this directory:
+
+```sh
+export AGENT_ALERTS_BROWSER_PYTHON=$(systemctl show runwisp -p Environment --value | tr ' ' '\n' | grep '^AGENT_ALERTS_BROWSER_PYTHON=' | cut -d= -f2)
+AGENT_ALERTS_STATE_DIR=$(mktemp -d) ./run-agent-monitor lotr
+```
 
 ## Monitors
 
@@ -30,10 +48,10 @@ the final message is rejected unless it parses as `{"notices": [...]}`.
 | `lotr` | Sun 09:00 | future Lord of the Rings concerts at the Royal Albert Hall |
 | `we-saw-that` | every 15 min | are "We Saw That" tickets for 2 back on sale at Top Secret Comedy Club Kingsway (FIXR, no agent) |
 | `zed-keyboard-prompts` | Mon 07:30 | can dialogs and "install this extension?" prompts be answered by keyboard |
-| `zed-extension-install` | Mon 07:40 | can extensions and ACP agents be installed without a mouse |
-| `zed-remote-sessions` | Mon 07:50 | do agent threads survive a disconnect and follow the user between machines |
-| `zed-web-client` | Mon 08:00 | is there a browser-hosted Zed |
-| `paseo-worktree-banner` | Mon 08:10 | can Paseo's "Set up worktree scripts" banner be turned off by a setting |
+| `zed-extension-install` | Mon 08:00 | can extensions and ACP agents be installed without a mouse |
+| `zed-remote-sessions` | Mon 08:30 | do agent threads survive a disconnect and follow the user between machines |
+| `zed-web-client` | Mon 09:00 | is there a browser-hosted Zed |
+| `paseo-worktree-banner` | Mon 09:30 | can Paseo's "Set up worktree scripts" banner be turned off by a setting |
 
 dev-box runs `runwisp.toml`. worker207 runs `worker207.toml` at
 `https://wisp.joels-stuff.co.uk`, with alerts going to the same Telegram channel.

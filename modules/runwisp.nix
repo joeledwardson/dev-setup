@@ -5,6 +5,7 @@
 
 let
   runwisp = pkgs.callPackage ../pkgs/runwisp.nix { };
+  browserPython = pkgs.python3.withPackages (packages: [ packages.playwright ]);
 in {
   environment.systemPackages = [ runwisp ];
 
@@ -40,6 +41,8 @@ in {
       # Trust Caddy's X-Forwarded-* headers so RunWisp sees the real client address.
       RUNWISP_TRUSTED_PROXIES = "127.0.0.1/32";
       AGENT_ALERTS_STATE_DIR = "/var/lib/runwisp/agent-alerts";
+    } // pkgs.lib.optionalAttrs (config.systemd.user.services ? agent-browser) {
+      AGENT_ALERTS_BROWSER_PYTHON = "${browserPython}/bin/python3";
     };
 
     serviceConfig = {
