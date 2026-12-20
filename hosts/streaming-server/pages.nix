@@ -4,6 +4,6 @@
 
 {
   imports = [
-    (import ../../modules/pages.nix { hostName = "streaming-pages.joels-netflix.com"; })
+    (import ../../modules/pages.nix { hostName = "streaming-pages.joels-netflix.com"; user = "claude"; })
   ];
 }

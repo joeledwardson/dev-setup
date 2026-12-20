@@ -4,7 +4,10 @@ let
   domain = "joels-netflix.com";
 in {
   imports = [
-    (import ../../modules/port-dash-remote.nix { hostName = "streaming-port-dash.${domain}"; })
+    (import ../../modules/port-dash-remote.nix {
+      hostName = "streaming-port-dash.${domain}";
+      allowedClients = "100.64.0.0/10 fd7a:115c:a1e0::/48";
+    })
   ];
 
   # Cloudflare has a DNS-only wildcard `*` record pointing at this box's tailscale IP,

@@ -17,12 +17,18 @@ let
   beszelPort = 9602;
 in {
   imports = [
-    (import ../../modules/pages.nix { hostName = pagesHostName; })
+    (import ../../modules/pages.nix { hostName = pagesHostName; user = "claude"; })
     (import ../../modules/port-dash-remote.nix { hostName = portDashHostName; allowedClients = "10.144.0.0/16"; })
     # port from 9000 + crc32("paseo") % 900
     (import ../../modules/paseo.nix { hostName = paseoHostName; port = 9810; user = "claude"; desktop = true; })
     # port from 9000 + crc32("runwisp") % 900. only the worker207 task list, dev-box runs the rest
-    (import ../../modules/runwisp.nix { hostName = wispHostName; port = 9445; user = "claude"; configName = "worker207.toml"; allowedClients = "10.144.0.0/16"; })
+    (import ../../modules/runwisp.nix {
+      hostName = wispHostName;
+      port = 9445;
+      user = "claude";
+      configFile = "${../../applications/agent-alerts}/worker207.toml";
+      allowedClients = "10.144.0.0/16";
+    })
   ];
 
   # certs come via the DNS-01 challenge with the work Cloudflare token

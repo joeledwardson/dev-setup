@@ -10,22 +10,24 @@ let
   dashboard = pkgs.callPackage ../../pkgs/opencode-dashboard.nix { };
   wispHostName = "dev-wisp.joels-netflix.com";
   openKnowledgeHostName = "dev-openknowledge.joels-netflix.com";
-  # face-stream camera service (trial of the worker207 setup, Joel's USB camera via jollof-home)
   cameraHostName = "camera.joels-netflix.com";
-  # the docs folder openknowledge treats as its project
-  docsDir = "/home/claude/openknowledge";
+  tailnet = "100.64.0.0/10 fd7a:115c:a1e0::/48";
   hostNames = [ pagesHostName paseoHostName usageHostName wispHostName openKnowledgeHostName portDashHostName cameraHostName ];
 in {
   imports = [
-    (import ../../modules/pages.nix { hostName = pagesHostName; })
-    (import ../../modules/port-dash-remote.nix { hostName = portDashHostName; })
+    (import ../../modules/pages.nix { hostName = pagesHostName; user = "claude"; })
+    (import ../../modules/port-dash-remote.nix { hostName = portDashHostName; allowedClients = tailnet; })
     # port from 9000 + crc32("paseo") % 900
     (import ../../modules/paseo.nix { hostName = paseoHostName; port = 9810; user = "claude"; desktop = true; })
-    (import ../../modules/runwisp.nix { hostName = wispHostName; port = 9477; user = "claude"; })
-    # port from 9000 + crc32("open-knowledge") % 900
-    (import ../../modules/open-knowledge.nix { hostName = openKnowledgeHostName; port = 9573; vaultDir = docsDir; user = "claude"; })
-    # port from 9000 + crc32("face-stream-service") % 900; Slack webhook from /srv/face-stream/.env for now
-    (import ../../modules/face-stream.nix { hostName = cameraHostName; port = 9647; cameraUrl = "rtsp://192.168.1.108:8554/stream"; tailnetOnly = true; })
+    (import ../../modules/runwisp.nix {
+      hostName = wispHostName;
+      port = 9477;
+      user = "claude";
+      configFile = "${../../applications/agent-alerts}/runwisp.toml";
+      allowedClients = tailnet;
+    })
+    (import ./open-knowledge.nix { hostName = openKnowledgeHostName; })
+    (import ./face-stream.nix { hostName = cameraHostName; inherit tailnet; })
   ];
 
   # these names only resolve inside the tailnet. let's encrypt can't reach a 100.x address,
@@ -80,7 +82,7 @@ in {
   };
 
   services.caddy.virtualHosts.${usageHostName}.extraConfig = ''
-    @tailnet remote_ip 100.64.0.0/10 fd7a:115c:a1e0::/48
+    @tailnet remote_ip ${tailnet}
     handle @tailnet {
       # The dashboard compares Origin with the HTTP connection from Caddy.
       @dashboardOrigin header Origin https://${usageHostName}

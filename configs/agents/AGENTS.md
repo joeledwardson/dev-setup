@@ -51,6 +51,11 @@ is on.
 
 ## Nix
 
+- Keep single-host configuration in `hosts/<host>/`. Split it into local files
+  when that makes it easier to read.
+- Move shared logic into `modules/` only when a second host uses it.
+- Keep shared modules generic. Each host supplies its own deployment choices,
+  such as the account that owns the Pages directory.
 - Nix dependencies resolve into `/nix/store`, which is readable without a
   prompt. When a build or activation log prints a store path, read that path
   directly instead of hunting for a source file that is usually not in the repo.

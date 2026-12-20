@@ -1,18 +1,14 @@
 # RunWisp dashboard and scheduler for the agent alert jobs.
-# Each host picks its own task list from applications/agent-alerts, so jobs never run twice.
-# Personal hosts use Tailscale. The work host supplies its office LAN range.
-{ hostName, port ? 9477, user ? "claude", configDir ? ../applications/agent-alerts, configName ? "runwisp.toml"
-, allowedClients ? "100.64.0.0/10 fd7a:115c:a1e0::/48" }:
+# Each host picks its own task list so jobs never run twice.
+{ hostName, port, user, configFile, allowedClients }:
 { config, pkgs, ... }:
 
 let
   runwisp = pkgs.callPackage ../pkgs/runwisp.nix { };
-  home = "/home/${user}";
 in {
   environment.systemPackages = [ runwisp ];
 
-  # TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID for the alert notifier in runwisp.toml.
-  # The same bot and channel Gatus uses on streaming-server.
+  # The alert notifier uses the same Telegram bot and channel as Gatus.
   age.secrets.gatus-env = {
     file = ../secrets/gatus-env.age;
     owner = user;
@@ -34,8 +30,8 @@ in {
     ];
 
     environment = {
-      HOME = home;
-      RUNWISP_CONFIG = "${configDir}/${configName}";
+      HOME = config.users.users.${user}.home;
+      RUNWISP_CONFIG = configFile;
       RUNWISP_DATA = "/var/lib/runwisp";
       RUNWISP_HOST = "127.0.0.1";
       RUNWISP_PORT = toString port;

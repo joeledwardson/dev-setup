@@ -1,5 +1,4 @@
-# Personal hosts use Tailscale. The work host supplies its office LAN range.
-{ hostName, allowedClients ? "100.64.0.0/10 fd7a:115c:a1e0::/48" }:
+{ hostName, allowedClients }:
 { ... }:
 
 {
