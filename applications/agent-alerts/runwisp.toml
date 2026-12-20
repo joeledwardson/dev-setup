@@ -52,7 +52,7 @@ failures = ["+output:NEW_FINDING", "+output:AGENT_REPORTED_ERROR"]
 [tasks.zed-extension-install]
 description = "Zed extensions and ACP agents installable by CLI or keyboard"
 group = "Zed"
-cron = "40 7 * * 1"   # 07:40 every Monday
+cron = "0 8 * * 1"   # 08:00 every Monday
 timeout = "20m"
 shell = "/bin/bash"
 working_dir = "."
@@ -64,7 +64,7 @@ failures = ["+output:NEW_FINDING", "+output:AGENT_REPORTED_ERROR"]
 [tasks.zed-remote-sessions]
 description = "Zed agent threads surviving disconnects and following the user between machines"
 group = "Zed"
-cron = "50 7 * * 1"   # 07:50 every Monday
+cron = "30 8 * * 1"   # 08:30 every Monday
 timeout = "20m"
 shell = "/bin/bash"
 working_dir = "."
@@ -76,7 +76,7 @@ failures = ["+output:NEW_FINDING", "+output:AGENT_REPORTED_ERROR"]
 [tasks.zed-web-client]
 description = "Zed usable from a browser, officially or otherwise"
 group = "Zed"
-cron = "0 8 * * 1"   # 08:00 every Monday
+cron = "0 9 * * 1"   # 09:00 every Monday
 timeout = "20m"
 shell = "/bin/bash"
 working_dir = "."
@@ -89,7 +89,7 @@ failures = ["+output:NEW_FINDING", "+output:AGENT_REPORTED_ERROR"]
 # Delete this task once a release adds one and it is set in configs/paseo or modules/paseo.nix.
 [tasks.paseo-worktree-banner]
 description = "Paseo setting to turn off the \"Set up worktree scripts\" sidebar banner"
-cron = "10 8 * * 1"   # 08:10 every Monday
+cron = "30 9 * * 1"   # 09:30 every Monday
 timeout = "20m"
 shell = "/bin/bash"
 working_dir = "."

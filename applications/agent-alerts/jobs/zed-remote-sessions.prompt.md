@@ -26,7 +26,7 @@ Sources. `gh` is authenticated; never print the token.
   Discussions have `closed`, not `state`.
 - Issues 57252 (queued messages lost), 59394 (remote sessions disconnecting):
   `gh issue view 57252 --repo zed-industries/zed --json state,title,closedAt,url`.
-- Announcements: `curl -s https://zed.dev/blog`, plus https://delta.dev.
+- Announcements: use the supplied Zed blog and Delta pages.
 - New threads: `gh search issues --repo zed-industries/zed --limit 10 "remote agent thread"`.
 
 Finding: `kind` finding, `severity` info, `id` `zed-remote-sessions/<release or thread URL>#<a-e>`,

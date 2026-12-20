@@ -1,4 +1,4 @@
-Check the Royal Albert Hall programme for upcoming Lord of the Rings in-concert performances.
+Check only the supplied Royal Albert Hall Films in Concert listings for upcoming Lord of the Rings in-concert performances. The browser already collected the programme. Use no tools.
 
 Only report future performances matching Lord of the Rings in concert. Ignore past performances, unrelated films and other events. Check dates against the current date and prefer the venue's canonical event URL.
 
