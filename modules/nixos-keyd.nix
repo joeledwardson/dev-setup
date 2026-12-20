@@ -17,6 +17,9 @@ let
     d = "right";
     k = "pageup";
     j = "pagedown";
+    # Match Super + comma and period in Hyprland.
+    comma = "scrolldown";
+    dot = "scrollup";
     x = "delete";
     i = "insert";
   };
