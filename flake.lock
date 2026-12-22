@@ -370,6 +370,26 @@
         "type": "github"
       }
     },
+    "register-snapshots": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797939270,
+        "narHash": "sha256-78dYHi+COGcrPAFUiPLBy5+tjEsfK5b40VDq5Xh/Cu4=",
+        "ref": "refs/heads/main",
+        "rev": "eb3226410e023c908598e02e8eabf613cc7b6b78",
+        "revCount": 78,
+        "type": "git",
+        "url": "file:///home/claude/politician-trading-research"
+      },
+      "original": {
+        "type": "git",
+        "url": "file:///home/claude/politician-trading-research"
+      }
+    },
     "root": {
       "inputs": {
         "agenix": "agenix",
@@ -382,7 +402,8 @@
         "nixflix": "nixflix",
         "nixpkgs": "nixpkgs_3",
         "nixpkgs-unstable": "nixpkgs-unstable",
-        "paseo": "paseo"
+        "paseo": "paseo",
+        "register-snapshots": "register-snapshots"
       }
     },
     "rust-overlay": {

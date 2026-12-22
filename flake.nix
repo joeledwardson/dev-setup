@@ -16,6 +16,11 @@
     paseo.url = "github:getpaseo/paseo/v0.21.3";
     # Update on dev-box. Only the module directory should enter the store, never the face photos.
     face-stream.url = "path:/home/claude/facial-recognition/nix";
+    # Pin tracked collector code from dev-box and keep local snapshots out of the store.
+    register-snapshots = {
+      url = "git+file:///home/claude/politician-trading-research";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nix-darwin = {
       url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -60,7 +65,7 @@
       mkArgs = sys: {
         pkgs-unstable = mkPkgs sys;
         inherit inputs commonGroups;
-        # Other hosts need dev-box's SSH details without loading its private face-stream input.
+        # Other hosts need dev-box's SSH details without loading its local inputs.
         sshHostConfigs.dev-box = import ./hosts/dev-box/identity.nix;
       };
     in {

@@ -1,11 +1,12 @@
 # Sandbox box with a desktop (Minisforum mini PC "mobile 20", behind the PiKVM). Replaced pi-box.
-{ pkgs, lib, commonGroups, ... }:
+{ pkgs, lib, commonGroups, inputs, ... }:
 let
   ssh-keys = import ../../secrets/host-keys.nix;
   user-keys = import ../../secrets/user-keys.nix;
 in
 {
   imports = [
+    inputs.register-snapshots.nixosModules.default
     ./identity.nix
     ./hardware-configuration.nix
     ./sparkyfitness-backup.nix
@@ -15,6 +16,13 @@ in
     # shared secrets are readable by claude; service secrets stay root-only
     (import ../../modules/nixos-secrets.nix { owner = "claude"; })
   ];
+
+  services.register-snapshots = {
+    enable = true;
+    user = "claude";
+    dataDir = "/var/lib/register-snapshots";
+    changesPage = "/home/claude/politician-trading-research/docs/changes.md";
+  };
 
   # boot configuration
   boot.loader = {
