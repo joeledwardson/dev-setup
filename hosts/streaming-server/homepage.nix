@@ -76,6 +76,7 @@ in {
           (link { name = "photos"; icon = "immich.svg"; description = "camera roll"; })
           (link { name = "news"; icon = "glance.svg"; description = "feeds and releases"; })
           (link { name = "trilium"; icon = "trilium.svg"; description = "notes and canvases"; })
+          (link { name = "dev-openknowledge"; icon = "mdi-book-open-page-variant-#34d399"; description = "docs workspace on dev-box"; })
           (link { name = "sparky"; icon = "sparky-fitness.png"; description = "food log"; })
           (link { name = "exercises"; icon = "mdi-dumbbell"; description = "exercise history"; })
           # not a link: synapse has no web ui, the address gets typed into element's
@@ -106,7 +107,6 @@ in {
           (link { name = "dev-paseo"; icon = "mdi-robot-happy-outline-#a78bfa"; description = "coding agents on dev-box"; })
           (link { name = "dev-usage"; icon = "mdi-chart-timeline-variant-#38bdf8"; description = "agent sessions and tool calls on dev-box"; })
           (link { name = "dev-wisp"; icon = "mdi-bell-ring-#fbbf24"; description = "scheduled agent alerts on dev-box"; })
-          (link { name = "dev-openknowledge"; icon = "mdi-book-open-page-variant-#34d399"; description = "docs workspace on dev-box"; })
           (link { name = "dev-pages"; icon = "mdi-web-#f472b6"; description = "html pages on dev-box"; })
         ];
       }
