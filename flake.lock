@@ -45,6 +45,26 @@
         "url": "https://codeberg.org/wvhulle/bootvine"
       }
     },
+    "claude-desktop": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs-unstable"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797902940,
+        "narHash": "sha256-Bbuo7rJo0+HJ6AL8vptajtcchI3sYdnyXHAtQpJQCrU=",
+        "owner": "B4dM4n",
+        "repo": "claude-desktop-nix-flake",
+        "rev": "231a8c82a3b5d68a354f221497f50b2ff3dd19eb",
+        "type": "github"
+      },
+      "original": {
+        "owner": "B4dM4n",
+        "repo": "claude-desktop-nix-flake",
+        "type": "github"
+      }
+    },
     "crane": {
       "locked": {
         "lastModified": 1793836618,
@@ -354,6 +374,7 @@
       "inputs": {
         "agenix": "agenix",
         "bootvine": "bootvine",
+        "claude-desktop": "claude-desktop",
         "face-stream": "face-stream",
         "neru": "neru",
         "nix-darwin": "nix-darwin",

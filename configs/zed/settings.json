@@ -72,7 +72,13 @@
       "host": "dev-box",
       "username": "claude",
       "args": [],
-      "projects": []
+      "projects": [
+        {
+          "paths": [
+            "/home/claude/politician-trading-research"
+          ]
+        }
+      ]
     }
   ],
   "use_system_path_prompts": false,

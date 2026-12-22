@@ -8,6 +8,11 @@
     };
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
+    # This fork uses the GNOME keyring on Hyprland and Nix's Claude Code for local sessions.
+    claude-desktop = {
+      url = "github:B4dM4n/claude-desktop-nix-flake";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
     paseo.url = "github:getpaseo/paseo/v0.21.3";
     # Update on dev-box. Only the module directory should enter the store, never the face photos.
     face-stream.url = "path:/home/claude/facial-recognition/nix";
