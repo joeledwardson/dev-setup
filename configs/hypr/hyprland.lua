@@ -347,13 +347,14 @@ hl.bind('XF86AudioPrev', hl.dsp.exec_cmd 'playerctl previous', { locked = true }
 -- even when no Neru mode is open. The extended-desktop config installs Neru
 -- and starts its daemon (see modules/nixos-neru.nix).
 --   hints          = click any element by label   (Vimium's "f")
---     SUPER+F        hint and left-click in one step (--action left_click)
+--     SUPER+F        hint and left-click in one step
 --     SUPER+SHIFT+F  hint only; Shift+L or Shift+R then picks the click type
 --   recursive_grid = narrow a 3x3 grid key-by-key until the cursor lands
 --   grid           = jump by row + column label
 --   scroll         = j/k, d/u, gg/G reading
 --   vim            = move over and edit on-screen text
-hl.bind(mainMod .. '+F', hl.dsp.exec_cmd('neru hints --action left_click'))
+-- Click after the hint overlay closes so it can't swallow the click.
+hl.bind(mainMod .. '+F', hl.dsp.exec_cmd("neru hints --action move_mouse --on-exit 'action left_click'"))
 hl.bind(mainMod .. '+SHIFT+F', hl.dsp.exec_cmd('neru hints'))
 hl.bind(mainMod .. '+d', hl.dsp.exec_cmd('neru recursive_grid'))
 hl.bind(mainMod .. '+SHIFT+d', hl.dsp.exec_cmd('neru grid'))
