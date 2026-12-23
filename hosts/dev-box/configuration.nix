@@ -17,6 +17,12 @@ in
     (import ../../modules/nixos-secrets.nix { owner = "claude"; })
   ];
 
+  age.secrets.awice-env = {
+    file = ../../secrets/awice-env.age;
+    owner = "claude";
+    mode = "0400";
+  };
+
   services.register-snapshots = {
     enable = true;
     user = "claude";

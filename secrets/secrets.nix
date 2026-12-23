@@ -5,7 +5,7 @@
 ### 3. run task secrets:update to re-key all secrets
 ### 4. add it to the list in ../modules/nixos-secrets.nix and add it to the list of names to be automatically added to each host
 let
-  inherit (import ./host-keys.nix) trustedKeys allKeys;
+  inherit (import ./host-keys.nix) trustedKeys allKeys sandboxHosts;
 in
 {
   # NOTE: these universal token + key must be be one-off grabbed from beszel dashboard, not possible to scaffold with nixos 😠
@@ -81,6 +81,9 @@ in
   # COMPANIES_HOUSE_API_KEY, COMPANIES_HOUSE_KEY_NAME, COMPANIES_HOUSE_ALLOWED_IPS
   # created at https://developer.company-information.service.gov.uk/manage-applications (REST key, IP-restricted)
   "companies-house-env.age".publicKeys = allKeys;
+
+  # Sounding's Awice freight queries on dev-box use AWICE_APP_KEY and AWICE_APP_SECRET.
+  "awice-env.age".publicKeys = [ sandboxHosts.dev-box ];
 
   # nixflix media server secrets (randomly generated keys for seeding)
   "nixflix-sonarr-apikey.age".publicKeys = allKeys;
