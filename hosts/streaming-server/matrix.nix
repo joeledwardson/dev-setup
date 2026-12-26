@@ -1,4 +1,4 @@
-{ pkgs, config, ... }:
+{ pkgs, pkgs-unstable, config, ... }:
 
 let
   serverName = "jollof.chat";
@@ -64,6 +64,8 @@ in {
 
   services.mautrix-signal = {
     enable = true;
+    # Signal requires uploadLength for attachments, supported since 26.11.
+    package = pkgs-unstable.mautrix-signal;
     environmentFile = config.age.secrets.matrix-doublepuppet-env.path;
     settings = {
       homeserver = {
