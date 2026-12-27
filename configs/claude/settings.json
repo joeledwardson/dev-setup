@@ -45,7 +45,7 @@
       "Bash(file:*)",
       "Bash(jq:*)"
     ],
-    "defaultMode": "dontAsk",
+    "defaultMode": "auto",
     "additionalDirectories": [
       "/nix/store",
       "/etc/nixos",
