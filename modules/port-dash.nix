@@ -9,7 +9,7 @@ in {
   systemd.services.port-dash = {
     description = "Port Dash local listener dashboard";
     wantedBy = [ "multi-user.target" ];
-    path = [ pkgs.git pkgs.iproute2 ]
+    path = [ pkgs.git pkgs.iproute2 pkgs.tmux ]
       ++ lib.optional config.services.tailscale.enable config.services.tailscale.package;
     serviceConfig = {
       User = config.my.ssh.defaultUser;

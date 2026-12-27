@@ -13,9 +13,11 @@ import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from html import escape
+from ipaddress import IPv4Address, IPv4Network
 from pathlib import Path
 
 HOST = socket.gethostname()
+TAILSCALE = IPv4Network("100.64.0.0/10")
 PROCESS = re.compile(r'\("([^"]*)",pid=(\d+),fd=\d+\)')
 
 # language=css
@@ -40,18 +42,19 @@ td:first-child { font-family: ui-monospace, monospace; white-space: nowrap; }
 
 # language=javascript
 BROWSER_LINKS_SCRIPT = """
-async function fillBrowserLinks() {
-    const pending = document.querySelectorAll('[data-endpoint]');
+async function fillBrowserLinks(group) {
+    const pending = document.querySelectorAll(`[data-group="${group}"]`);
     if (!pending.length) return;
     try {
-        const response = await fetch('/browser-links');
+        const response = await fetch('/browser-links/' + group);
         if (!response.ok) throw new Error('Port checks failed');
         const schemes = await response.json();
         for (const cell of pending) {
             const scheme = schemes[cell.dataset.endpoint];
             if (scheme === 'http' || scheme === 'https') {
                 const link = document.createElement('a');
-                link.href = `${scheme}://${location.hostname}:${cell.dataset.port}/`;
+                const host = cell.dataset.host || location.hostname;
+                link.href = `${scheme}://${host}:${cell.dataset.port}/`;
                 link.target = '_blank';
                 link.rel = 'noopener';
                 link.textContent = 'Open';
@@ -64,7 +67,8 @@ async function fillBrowserLinks() {
         for (const cell of pending) cell.replaceWith('Check failed');
     }
 }
-fillBrowserLinks();
+fillBrowserLinks('tmux');
+fillBrowserLinks('other');
 """
 
 
@@ -72,6 +76,43 @@ fillBrowserLinks();
 class Listener:
     processes: dict[int, str] = field(default_factory=dict)
     owner_missing: bool = False
+    windows: set[tuple[str, str]] = field(default_factory=set)
+
+
+def match_tmux_windows(listeners):
+    try:
+        result = subprocess.run(
+            ["tmux", "list-panes", "-a", "-F", "#{pane_pid}\t#{session_name}\t#{window_name}"],
+            capture_output=True, text=True, errors="replace", check=True, timeout=1,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return  # tmux is optional and exits nonzero when no server is running.
+
+    panes = {}
+    for line in result.stdout.splitlines():
+        fields = line.split("\t", 2)
+        if len(fields) == 3 and fields[0].isdecimal():
+            panes.setdefault(int(fields[0]), set()).add((fields[1], fields[2]))
+    if not panes:
+        return
+
+    # A pane usually starts a shell or task runner. Its children own the sockets.
+    for listener in listeners.values():
+        for pid in listener.processes:
+            visited = set()
+            while pid > 1 and pid not in visited:
+                if pid in panes:
+                    listener.windows.update(panes[pid])
+                    break
+                visited.add(pid)
+                try:
+                    status = Path(f"/proc/{pid}/status").read_bytes()
+                except OSError:
+                    break  # The process exited or belongs to another user.
+                parent = re.search(rb"^PPid:\s+(\d+)", status, re.MULTILINE)
+                if not parent:
+                    break
+                pid = int(parent[1])
 
 
 def load_listeners():
@@ -96,6 +137,7 @@ def load_listeners():
             listener.owner_missing = True
         for name, pid in processes:
             listener.processes[int(pid)] = name
+    match_tmux_windows(listeners)
     return listeners
 
 
@@ -221,17 +263,23 @@ def tailscale_links(listeners) -> dict[tuple[str, int], str]:
     return links
 
 
-def browser_link(address: str, port: int, hostname: str, serve_url: str | None = None) -> str:
+def browser_link(address: str, port: int, hostname: str, serve_url: str | None = None, group: str = "other") -> str:
     # Use the host from the dashboard URL. A remote browser's localhost is its own machine.
     reachable = address in ("*", "0.0.0.0", "[::]", hostname)
     if hostname in ("localhost", "port-dash.localhost") and address in ("127.0.0.1", "[::1]"):
         reachable = True
     elif serve_url:
         return f'<a href="{escape(serve_url)}" target="_blank" rel="noopener">Open</a>'
-    if not hostname or not reachable:
+    # A server bound only to this machine's Tailscale IP needs that exact address.
+    direct_host = ""
+    host = address.partition("%")[0]
+    if host.startswith("100.") and IPv4Address(host) in TAILSCALE:
+        direct_host = host
+    if not hostname or not (reachable or direct_host):
         return "—"
 
     return (f'<span data-endpoint="{escape(address)}:{port}" data-port="{port}" '
+            f'data-group="{group}" data-host="{direct_host}" '
             'role="img" aria-label="Checking for a web page" title="Checking for a web page"></span>')
 
 
@@ -239,6 +287,7 @@ def render(hostname: str, listeners: dict[tuple[str, int], Listener]):
     projects_by_pid = resolve_projects(listeners)
     serve_links = tailscale_links(listeners)
     listener_rows = []
+    tmux_rows = []
 
     for (address, port), listener in listeners.items():
         projects = {projects_by_pid.get(pid) for pid in listener.processes}
@@ -251,10 +300,24 @@ def render(hostname: str, listeners: dict[tuple[str, int], Listener]):
             process_names.append("Unknown")
         process = escape(", ".join(process_names))
         label = project_label(project)
-        link = browser_link(address, port, hostname, serve_links.get((address, port)))
+        group = "tmux" if listener.windows else "other"
+        link = browser_link(address, port, hostname, serve_links.get((address, port)), group)
+        for session, window in listener.windows:
+            tmux_row = (f'<tr><td>{escape(session)}</td><td>{escape(window)}</td>'
+                        f'<td title="{escape(address)}">{port}</td><td>{link}</td></tr>')
+            tmux_rows.append((session, window, port, address, tmux_row))
         row = (f"<tr><td>{escape(address)}:{port}</td><td>{escape(label)}</td>"
                f"<td>{process}</td><td>{link}</td></tr>")
         listener_rows.append((project is None, label, port, address, row))
+
+    tmux_table = ""
+    if tmux_rows:
+        rows = "".join(row[-1] for row in sorted(tmux_rows))
+        tmux_table = (
+            '<h2>tmux</h2><div class="table-scroll"><table><thead><tr>'
+            '<th>Session</th><th>Window</th><th>Port</th><th>Browser</th></tr></thead>'
+            f'<tbody>{rows}</tbody></table></div>'
+        )
 
     rows = "".join(row[-1] for row in sorted(listener_rows))
     live_table = "<p>No TCP listeners found.</p>"
@@ -272,7 +335,7 @@ def render(hostname: str, listeners: dict[tuple[str, int], Listener]):
 <title>Port dash · {escape(HOST)}</title>
 <style>{STYLES}</style></head>
 <body><header><h1>Port dash</h1><p>{escape(HOST)}</p></header>
-<main><h2>Listening TCP ports</h2>{live_table}</main>
+<main>{tmux_table}<h2>Listening TCP ports</h2>{live_table}</main>
 <script>{BROWSER_LINKS_SCRIPT}</script></body></html>"""
 
 
@@ -287,7 +350,7 @@ def checked_schemes(listeners: dict[tuple[str, int], Listener]) -> dict[tuple[st
 
 class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
-        if self.path not in ("/", "/browser-links"):
+        if self.path not in ("/", "/browser-links", "/browser-links/tmux", "/browser-links/other"):
             self.send_error(404)
             return
         # Our own probe needs only the status, so skip building the table.
@@ -298,7 +361,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return
         try:
             listeners = load_listeners()
-            if self.path == "/browser-links":
+            if self.path.startswith("/browser-links"):
+                if self.path == "/browser-links/tmux":
+                    listeners = {key: item for key, item in listeners.items() if item.windows}
+                elif self.path == "/browser-links/other":
+                    listeners = {key: item for key, item in listeners.items() if not item.windows}
                 schemes = {f"{address}:{port}": scheme for (address, port), scheme
                            in checked_schemes(listeners).items() if scheme}
                 body = json.dumps(schemes).encode()
