@@ -1,0 +1,82 @@
+@page { size: 600px 860px; margin: 0 }
+* { box-sizing: border-box; margin: 0 }
+body {
+  --ink: #133749;
+  --teal: #006e64;
+  --muted: #466372;
+  --gold: #ffdc62;
+  color: var(--ink);
+  background: #e1ebe8;
+  font: 700 21px/1.31 Nunito, sans-serif;
+  print-color-adjust: exact;
+  overflow-wrap: anywhere;
+  counter-reset: pageNumber;
+}
+article {
+  max-width: 600px;
+  min-height: 860px;
+  margin: 24px auto;
+  padding: 32px 38px 24px;
+  background: #fffbef;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  counter-increment: pageNumber;
+  break-after: page;
+}
+article:last-child { break-after: auto }
+header, footer, blockquote strong {
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--teal);
+}
+header::after { content: counter(pageNumber, decimal-leading-zero); float: right }
+footer { margin-top: auto; font-size: 13px; color: var(--muted) }
+h1, h2, h3 { font: 400 43px/1.1 'Titan One', sans-serif; letter-spacing: -.5px }
+h2 { font-size: 26px }
+h3 { font-size: 21px }
+b, strong { font-weight: 900 }
+a { color: var(--teal) }
+mark { color: inherit; background: linear-gradient(transparent 58%, var(--gold) 58% 94%, transparent 94%) }
+img, svg { display: block; width: 100%; height: auto }
+figcaption, small { display: block; color: var(--muted); font-size: 17px; margin-top: 8px }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px }
+.pair > * { background: #ffded9; color: #133749; padding: 16px; border-radius: 21px; text-align: center }
+.pair > :last-child { background: #d5f5e9 }
+.pair h2 { color: #ad3743 }
+.pair > :last-child h2 { color: #006e64 }
+blockquote {
+  padding: 15px 20px;
+  border-left: 6px solid #eeaa19;
+  border-radius: 0 16px 16px 0;
+  background: #fff0b5;
+  font-size: 20px;
+}
+blockquote strong { display: block; margin-bottom: 5px; color: #7f5009 }
+.night { background: #103648; color: #fffbed; --teal: #9defda; --muted: #c7e3ec }
+.night blockquote { background: #214959; border-color: #8bdfc8 }
+.night blockquote strong { color: var(--teal) }
+.night mark { color: var(--gold); background: none }
+.steps { list-style: none; padding-left: 10px }
+.steps li { border-left: 3px solid var(--teal); position: relative; padding: 0 0 22px 26px }
+.steps li:last-child { border-color: transparent; padding-bottom: 0 }
+.steps li::before {
+  content: ""; position: absolute; left: -9px; top: 5px;
+  width: 15px; height: 15px; border-radius: 50%; background: var(--teal);
+}
+.steps h3 { margin-bottom: 5px; color: var(--teal) }
+@media screen and (max-width: 600px) {
+  article { min-height: 0; margin: 0 auto 12px; padding: 24px 20px; gap: 16px }
+  body, blockquote { font-size: 18px }
+  h1 { font-size: 34px }
+  h2 { font-size: 22px }
+  .pair { gap: 8px }
+  .pair > * { padding: 12px 6px; font-size: 16px }
+  .pair h2 { font-size: 19px }
+}
+@media print {
+  article { margin: 0; height: 860px }
+  article > * { flex: none }
+}

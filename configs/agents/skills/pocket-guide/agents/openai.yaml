@@ -1,0 +1,4 @@
+interface:
+  display_name: "Pocket Guide"
+  short_description: "Turn dense material into a short illustrated guide"
+  default_prompt: "Use $pocket-guide to make this easier to skim with a diagram, a takeaway and a clear next step."
