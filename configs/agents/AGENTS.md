@@ -80,6 +80,15 @@ is on.
 - Dev servers run in named cowork panes (`<project>-<service>`). List the panes
   and reuse one before spawning a new pane.
 
+## Codex in Paseo
+
+- In a tracked Follow-up workspace, the main agent must finish bookkeeping
+  before replying so the Stop hook doesn't interrupt the answer.
+- Call `follow_sync_workspace` on every turn, even for a question. For example,
+  Paseo can count a read-only Codex command as a change.
+- Call `follow_needs_you` once as the last tool call, then write the answer.
+  Keep bookkeeping out of chat.
+
 ## Paseo projects
 
 - Every Paseo project should have a recognisable icon. Paseo picks it up from a
