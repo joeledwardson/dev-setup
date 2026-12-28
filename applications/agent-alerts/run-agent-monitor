@@ -26,7 +26,11 @@ OLLAMA_KEY_FILE=${AGENT_ALERTS_OLLAMA_KEY_FILE:-/run/agenix/ollama-api-key}
 prompt=$(cat "$prompt_path")
 
 case "$job" in
-  lotr|zed-remote-sessions|zed-web-client)
+  amex-transfers|lotr|zed-remote-sessions|zed-web-client)
+    # Never let Reddit post text trigger tools.
+    if [[ $job == amex-transfers ]]; then
+      export OPENCODE_CONFIG_CONTENT='{"policies":[{"action":"tool.use","resource":"*","effect":"deny"}]}'
+    fi
     # Only the page reads share Brave. Release the lock before running OpenCode.
     if ! pages=$(flock -w 120 "$HOME/.local/state/agent-browser/alerts.lock" \
       "${AGENT_ALERTS_BROWSER_PYTHON:-python3}" "$ROOT/browser-sources.py" "$job"); then

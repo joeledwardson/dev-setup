@@ -34,6 +34,12 @@ Monday jobs start 30 minutes apart with a 20-minute timeout. Browser reads
 take a shared lock, use their own tab and close it before OpenCode starts.
 If Brave is down or a required page fails to load, the job reports an error.
 
+The Amex check reads the [public UK partner list](https://global.americanexpress.com/rewards/transfer?locale=en-GB),
+recent [r/AmexUK posts](https://www.reddit.com/r/AmexUK/new/) and
+[Head for Points](https://www.headforpoints.com/) article previews.
+It logs blocked sources and continues while at least one is readable.
+It cannot see private account offers unless someone reports them publicly.
+
 To test without sending alerts or marking findings as seen, run from this directory:
 
 ```sh
@@ -45,6 +51,7 @@ AGENT_ALERTS_STATE_DIR=$(mktemp -d) ./run-agent-monitor lotr
 
 | Task | When | Question |
 |---|---|---|
+| `amex-transfers` | daily 10:15 UK | new UK Amex Membership Rewards transfer bonuses to airlines or hotels |
 | `lotr` | Sun 09:00 | future Lord of the Rings concerts at the Royal Albert Hall |
 | `we-saw-that` | every 15 min | are "We Saw That" tickets for 2 back on sale at Top Secret Comedy Club Kingsway (FIXR, no agent) |
 | `zed-keyboard-prompts` | Mon 07:30 | can dialogs and "install this extension?" prompts be answered by keyboard |

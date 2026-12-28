@@ -10,6 +10,17 @@ type = "telegram"
 bot_token = "${TELEGRAM_BOT_TOKEN}"
 chat_id = "${TELEGRAM_CHAT_ID}"
 
+[tasks.amex-transfers]
+description = "UK Amex Membership Rewards transfer bonuses to airlines and hotels"
+cron = "15 10 * * *"   # 10:15 daily, after the Monday browser jobs
+timeout = "10m"
+shell = "/bin/bash"
+working_dir = "."
+env = { AGENT_ALERTS_STATE_DIR = "/var/lib/runwisp/agent-alerts/amex-transfers" }
+run = "./run-agent-monitor amex-transfers"
+notify = ["phone"]
+failures = ["+output:NEW_FINDING", "+output:AGENT_REPORTED_ERROR"]
+
 [tasks.lotr]
 description = "Future Lord of the Rings concerts at the Royal Albert Hall"
 cron = "0 9 * * 0"   # 09:00 every Sunday
