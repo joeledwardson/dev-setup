@@ -31,10 +31,10 @@ run = "./run-agent-monitor lotr"
 notify = ["phone"]
 failures = ["+output:NEW_FINDING", "+output:AGENT_REPORTED_ERROR"]
 
-# Returned tickets for a sold-out show go fast, so poll FIXR directly, no agent.
+# Check both booking sites in the shared Brave session without running an agent.
 # Alerts once per release; a date that sells out again can alert again.
 [tasks.we-saw-that]
-description = "\"We Saw That\" tickets for 2 back on sale at Top Secret Comedy Club Kingsway"
+description = "\"We Saw That\" tickets for 2 in London on FIXR and Ticketmaster"
 cron = "*/15 * * * *"   # every 15 minutes
 timeout = "10m"
 shell = "/bin/bash"

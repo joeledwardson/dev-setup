@@ -34,6 +34,12 @@ Monday jobs start 30 minutes apart with a 20-minute timeout. Browser reads
 take a shared lock, use their own tab and close it before OpenCode starts.
 If Brave is down or a required page fails to load, the job reports an error.
 
+We Saw That uses the same Brave session without OpenCode. It checks the
+Kingsway venue on FIXR and London dates on Ticketmaster's artist page.
+Ticketmaster must show a selectable offer for two. FIXR tells us whether a
+ticket type allows an order of two, but cannot confirm how many remain.
+Each date alerts once until availability disappears and returns.
+
 The Amex check reads the [public UK partner list](https://global.americanexpress.com/rewards/transfer?locale=en-GB),
 recent [r/AmexUK posts](https://www.reddit.com/r/AmexUK/new/) and
 [Head for Points](https://www.headforpoints.com/) article previews.
@@ -45,6 +51,7 @@ To test without sending alerts or marking findings as seen, run from this direct
 ```sh
 export AGENT_ALERTS_BROWSER_PYTHON=$(systemctl show runwisp -p Environment --value | tr ' ' '\n' | grep '^AGENT_ALERTS_BROWSER_PYTHON=' | cut -d= -f2)
 AGENT_ALERTS_STATE_DIR=$(mktemp -d) ./run-agent-monitor lotr
+AGENT_ALERTS_STATE_DIR=$(mktemp -d) ./check-we-saw-that
 ```
 
 ## Monitors
@@ -53,7 +60,7 @@ AGENT_ALERTS_STATE_DIR=$(mktemp -d) ./run-agent-monitor lotr
 |---|---|---|
 | `amex-transfers` | daily 10:15 UK | new UK Amex Membership Rewards transfer bonuses to airlines or hotels |
 | `lotr` | Sun 09:00 | future Lord of the Rings concerts at the Royal Albert Hall |
-| `we-saw-that` | every 15 min | are "We Saw That" tickets for 2 back on sale at Top Secret Comedy Club Kingsway (FIXR, no agent) |
+| `we-saw-that` | every 15 min | are "We Saw That" tickets for 2 back on sale in London (FIXR Kingsway and Ticketmaster) |
 | `zed-keyboard-prompts` | Mon 07:30 | can dialogs and "install this extension?" prompts be answered by keyboard |
 | `zed-extension-install` | Mon 08:00 | can extensions and ACP agents be installed without a mouse |
 | `zed-remote-sessions` | Mon 08:30 | do agent threads survive a disconnect and follow the user between machines |
