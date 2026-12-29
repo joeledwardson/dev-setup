@@ -4,7 +4,6 @@
 
 {
   config,
-  inputs,
   pkgs,
   pkgs-unstable,
   commonGroups,
@@ -145,7 +144,6 @@ in
     go-mtpfs
 
     pkgs-unstable.chatgpt # includes Codex
-    inputs.claude-desktop.packages.${pkgs.stdenv.hostPlatform.system}.default
 
     # rust things
     rustc
