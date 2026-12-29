@@ -268,7 +268,8 @@ hl.bind(mainMod .. '+comma', hl.dsp.exec_cmd 'ydotool mousemove -w -x 0 -y -1')
 hl.bind(mainMod .. '+period', hl.dsp.exec_cmd 'ydotool mousemove -w -x 0 -y 1')
 -- click the centre of the active window
 hl.bind(mainMod .. '+SHIFT+M', hl.dsp.exec_cmd(HOME .. '/.config/hypr/scripts/click-window-centre.sh'))
-hl.bind(mainMod .. '+u', hl.dsp.exec_cmd(HOME .. '/.config/hypr/scripts/toggle_hyprwhspr.sh'))
+hl.bind(mainMod .. '+u', hl.dsp.exec_cmd(HOME .. '/.config/hypr/scripts/dictation.sh toggle'),
+  { description = 'Toggle dictation' })
 
 -- Move focus
 hl.bind(mainMod .. '+h', hl.dsp.exec_cmd(HOME .. '/.config/hypr/scripts/move-focus.sh l'))

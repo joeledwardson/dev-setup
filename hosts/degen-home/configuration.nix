@@ -140,6 +140,8 @@ in
 
   # MTP filesystem tools for mounting devices
   environment.systemPackages = with pkgs; [
+    (callPackage ../../pkgs/dictate { })
+
     libmtp
     jmtpfs
     go-mtpfs

@@ -118,11 +118,11 @@ window#waybar {
     background: transparent;
 }
 
-/* Voice dictation indicator (hyprwhspr-rs). class comes from ~/.cache/hyprwhspr-rs/status.json */
-#custom-hyprwhspr.inactive {
+/* Voice dictation indicator */
+#custom-dictation.inactive {
     color: #555;
 }
-#custom-hyprwhspr.active {
+#custom-dictation.active {
     color: #ffffff;
     background: #7aa2f7;          /* blue pill while the mic is live */
     padding: 0 10px;

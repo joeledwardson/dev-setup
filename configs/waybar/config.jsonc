@@ -13,7 +13,7 @@
         "custom/focus"
     ],
     "modules-center": [
-        "custom/hyprwhspr",
+        "custom/dictation",
         "custom/screenrecord",
         "hyprland/window"
     ],

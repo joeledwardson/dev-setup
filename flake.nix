@@ -66,6 +66,8 @@
         sshHostConfigs.dev-box = import ./hosts/dev-box/identity.nix;
       };
     in {
+      packages.${x86System}.dictate = nixpkgs.legacyPackages.${x86System}.callPackage ./pkgs/dictate { };
+
       nixosConfigurations = {
         # =======================================
         # work devices: NetBird + office LAN (nixos-work.nix), no Tailscale
@@ -172,7 +174,6 @@
             ./modules/nixos-base.nix
             ./modules/nixos-core-desktop.nix
             ./modules/nixos-extended-desktop.nix
-            ./modules/nixos-dictation.nix
             ./hosts/degen-home/configuration.nix
             (import ./modules/nixos-tailscale.nix { tray = true; operator = "jollof"; })
             # laptop keyboard

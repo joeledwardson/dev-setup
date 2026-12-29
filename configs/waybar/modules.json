@@ -112,12 +112,12 @@
     "escape": true
   },
 
-  "custom/hyprwhspr": {
-    "exec": "cat ~/.cache/hyprwhspr-rs/status.json 2>/dev/null || echo '{}'",
+  "custom/dictation": {
+    "exec": "$HOME/.config/hypr/scripts/dictation.sh status",
     "return-type": "json",
     "interval": 1,
     "tooltip": true,
-    "on-click": "hyprwhspr-rs record toggle"
+    "on-click": "$HOME/.config/hypr/scripts/dictation.sh toggle"
   },
 
   "custom/screenrecord": {
