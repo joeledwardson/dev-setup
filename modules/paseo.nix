@@ -79,6 +79,25 @@ let
   };
   hostMonitorPlugin = "${paseoKitSource}/plugins/host-monitor";
 
+  # Host switch, https://paseo.sh/plugins/binochoi/host-switch
+  # Paseo compiles the TypeScript and supplies all runtime dependencies.
+  hostSwitchTarball = pkgs.fetchurl {
+    url = "https://registry.npmjs.org/paseo-host-switch/-/paseo-host-switch-0.1.3.tgz";
+    hash = "sha512-5ja3sh6eGJReQo6EMkqRhhn1Smu79ctDU26YVdCm+zWXq8665mgQb7aTmR5k9nBHhs+SU511OITuzbaLPs57YA==";
+  };
+  hostSwitchPlugin = pkgs.runCommand "paseo-plugin-host-switch-0.1.3" { } ''
+    mkdir -p $out
+    tar -xzf ${hostSwitchTarball} -C $out --strip-components=1
+
+    # Each host listens before it first becomes active and reads its saved shortcut.
+    substituteInPlace "$out/shared/settings.ts" --replace-fail '"KeyJ"' '"KeyH"'
+
+    # Paseo keeps New workspace mounted behind Settings. Only cycle a visible picker.
+    picker="page.document.querySelector('[data-testid=\"new-workspace-project-picker-trigger\"]')"
+    substituteInPlace "$out/client/web.ts" \
+      --replace-fail "$picker" "$picker?.getClientRects().length"
+  '';
+
   # Better Paseo, https://paseo.sh/plugins/roundreddot/better-paseo
   # Not on npm. Paseo never runs manifest build steps for a directory source, and compiling
   # the client from source needs devDependencies, so this runs the build step itself.
@@ -119,6 +138,7 @@ in {
   environment.etc."paseo/plugins/canvas".source = canvasPlugin;
   environment.etc."paseo/plugins/follow-up".source = followUpPlugin;
   environment.etc."paseo/plugins/host-monitor".source = hostMonitorPlugin;
+  environment.etc."paseo/plugins/host-switch".source = hostSwitchPlugin;
   environment.etc."paseo/plugins/better-paseo".source = betterPaseoPlugin;
   environment.etc."paseo/plugins/keybindings".source = keybindingsPlugin;
 
@@ -129,6 +149,8 @@ in {
 
   systemd.services.paseo = {
     description = "paseo daemon and web UI";
+    # Paseo 0.21.3 ignores new plugin sources on config reload.
+    restartTriggers = [ hostSwitchPlugin ];
     wantedBy = [ "multi-user.target" ];
     after = [ "network-online.target" ];
     wants = [ "network-online.target" ];

@@ -33,6 +33,11 @@
       "path": "/etc/paseo/plugins/host-monitor",
       "enabled": true
     },
+    "host-switch": {
+      "source": "directory",
+      "path": "/etc/paseo/plugins/host-switch",
+      "enabled": true
+    },
     "better-paseo": {
       "source": "directory",
       "path": "/etc/paseo/plugins/better-paseo",
