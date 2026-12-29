@@ -1,13 +1,14 @@
 ---
 name: usability-review
-description: Review rendered interfaces or screenshots for first-time understanding. Use page mode for unclear terms, figures, controls and layout, structure mode for information architecture, overview and navigation, or both for a site audit.
+description: Review an interface as a first-time user. Check page clarity, unfamiliar records, navigation and live interactions including loading, focus, flicker and stale results. Use rendered pages or report what a screenshot leaves untested.
 ---
 
 # Usability review
 
-## First read
+## First read as a beginner
 
 - Start with the rendered screen and a realistic task. Record your interpretation **before** opening help, reading lessons, inspecting code or seeing expected answers. If already briefed, say so. Give an independent reader only the task and screen when a blind check is needed.
+- Assume no domain knowledge. For each value central to the task, say in everyday words what kind of thing it represents, its role here and how a reader would use it. A label can name a category while leaving the value mysterious.
 - For each conclusion point to visible words, positioning or graphics that support it. If your own knowledge filled a gap, flag it even when your guess was correct. Give a plausible wrong reading and explain what someone might do as a result.
 - Keep initial impressions separate from what you learn by exploring. With only a screenshot, limit findings to what it shows. Report unavailable screens and untested interactions.
 
@@ -16,7 +17,12 @@ description: Review rendered interfaces or screenshots for first-time understand
 - Explain why someone would open this page, what the main result means and what they can do next. Check what the screen tells them about origin, freshness, calculation and limits.
 - Inspect each distinct label, code, abbreviation, status and unit, including inside details. What does it refer to here? Why would someone need it? Merely expanding the letters can leave the concept unexplained.
 - Read text and pictures together. Can someone point to the thing each sentence describes? Check grouping, alignment and visual emphasis before suggesting more copy. Try help at the reported size, on a phone and near layout changes. Look for covered results or crucial information below the fold.
-- Change the selection and try a missing or ambiguous result. Check whether headings, totals and examples still describe what is visible. Distinguish a missing observation from a real zero.
+
+## Unfamiliar records
+
+- When records are available, go beyond defaults and featured examples. Independently sample a real record before reading it. Record a reproducible selection rule or random seed, filters and position so another reviewer can repeat the visit.
+- Repeat the beginner check on this record and separately on an edge case such as a missing value, ambiguous match or unusually long label. Use only permitted data. Report gaps if either visit is unavailable.
+- Inspect the detail view as well as the summary. Check whether headings, totals and examples describe the selection. A missing observation can look like a real zero.
 
 ## Challenge the first reading
 
@@ -29,6 +35,12 @@ description: Review rendered interfaces or screenshots for first-time understand
 - Start from the overview. Choose tasks with easily confused destinations. Predict which link a newcomer would follow, what it will show and whether it will trigger an action. Compare with the actual outcome.
 - Follow the journey through details, evidence and back. Check page names against menus, whether the selection survives, and whether a shared link makes sense without the previous screen.
 - Identify competing starting points, buried destinations or mixed purposes. Recommend a change in grouping, naming or page boundaries only when it helps a demonstrated task. Describe the shorter or clearer path.
+
+## Interaction check
+
+- In a browser, switch between related views at normal speed, then slow the data response and switch again. Record the trigger, what remains visible during the wait and the settled result. A still image cannot establish a pass. With a recording, limit claims to the sequence shown.
+- Track the surrounding layout, selected controls, scroll and keyboard focus. Look for flashes, jumps, cleared filters, repeated downloads or a whole page obscured while one section changes. Check the result with a keyboard and on a narrow screen.
+- Switch quickly twice while a request is pending. Let the older response finish last when possible. Verify the final selection, address, results and help agree, then go Back. Say which delays and races you could actually exercise.
 
 ## Verify and report
 
