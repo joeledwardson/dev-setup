@@ -371,6 +371,13 @@ hl.window_rule {
   suppress_event = 'maximize',
 }
 
+-- Show Slack when it asks for focus after receiving a link on another workspace.
+hl.window_rule {
+  name = 'slack-activate',
+  match = { class = '^slack$' },
+  focus_on_activate = true,
+}
+
 hl.window_rule {
   name = 'xwayland-drag-fix',
   match = { class = '^$', title = '^$', xwayland = true, float = true, fullscreen = false, pin = false },

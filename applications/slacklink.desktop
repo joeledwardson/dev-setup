@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Slack
+Icon=slack
+NoDisplay=true
+# Firefox from nixpkgs-unstable passes libraries that require a newer glibc than Slack uses.
+Exec=env -u LD_LIBRARY_PATH slack -s %U
+MimeType=x-scheme-handler/slack;
