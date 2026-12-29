@@ -9,6 +9,7 @@ description: Review an interface as a first-time user. Check page clarity, unfam
 
 - Start with the rendered screen and a realistic task. Record your interpretation **before** opening help, reading lessons, inspecting code or seeing expected answers. If already briefed, say so. Give an independent reader only the task and screen when a blind check is needed.
 - Assume no domain knowledge. For each value central to the task, say in everyday words what kind of thing it represents, its role here and how a reader would use it. A label can name a category while leaving the value mysterious.
+- Everyday words can have specialist meanings. Even in a short report, name every selected category and filter value, say what it classifies and which results it includes or excludes. Flag any meaning the screen leaves unexplained.
 - For each conclusion point to visible words, positioning or graphics that support it. If your own knowledge filled a gap, flag it even when your guess was correct. Give a plausible wrong reading and explain what someone might do as a result.
 - Keep initial impressions separate from what you learn by exploring. With only a screenshot, limit findings to what it shows. Report unavailable screens and untested interactions.
 
