@@ -31,7 +31,7 @@ in {
   ];
 
   services.face-stream = {
-    enable = true;
+    enable = false;
     user = "claude";
     hostName = cameraHostName;
     cameraUrl = "rtsp://192.168.1.108:8554/stream";
