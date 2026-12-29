@@ -89,9 +89,6 @@ let
     mkdir -p $out
     tar -xzf ${hostSwitchTarball} -C $out --strip-components=1
 
-    # Each host listens before it first becomes active and reads its saved shortcut.
-    substituteInPlace "$out/shared/settings.ts" --replace-fail '"KeyJ"' '"KeyH"'
-
     # Paseo keeps New workspace mounted behind Settings. Only cycle a visible picker.
     picker="page.document.querySelector('[data-testid=\"new-workspace-project-picker-trigger\"]')"
     substituteInPlace "$out/client/web.ts" \
