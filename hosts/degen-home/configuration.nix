@@ -4,6 +4,7 @@
 
 {
   config,
+  inputs,
   pkgs,
   pkgs-unstable,
   commonGroups,
@@ -193,11 +194,11 @@ in
   # package resolves to `ollama-cpu` - which is why the logs showed
   # total_vram="0 B" and every model ran on the CPU. The vulkan variant drives
   # the iGPU through RADV and sets OLLAMA_VULKAN=1 via its wrapper.
-  # It comes from unstable because 26.05 pins 0.24.0, which the registry
-  # rejects current models against with "412: requires a newer version".
+  # Stable is too old for these models. Unstable's 0.40.26 tries to fetch
+  # shaderc inside the build sandbox, so use the cached 0.40.22 build.
   services.ollama = {
     enable = true;
-    package = pkgs-unstable.ollama-vulkan;
+    package = inputs.nixpkgs-ollama.legacyPackages.${pkgs.stdenv.hostPlatform.system}.ollama-vulkan;
     # These are the models actually on disk. loadModels pulls on EVERY
     # activation and the loader runs them in PARALLEL via GNU parallel, so a
     # big model listed here means a multi-GB download starting unprompted on
