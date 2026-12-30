@@ -13,6 +13,12 @@ description: Review an interface as a first-time user. Check page clarity, unfam
 - For each conclusion point to visible words, positioning or graphics that support it. If your own knowledge filled a gap, flag it even when your guess was correct. Give a plausible wrong reading and explain what someone might do as a result.
 - Keep initial impressions separate from what you learn by exploring. With only a screenshot, limit findings to what it shows. Report unavailable screens and untested interactions.
 
+## Compare first, then explain
+
+- With help closed, compare several entries or choose between nearby destinations. Record what you could tell at a glance and what made you reread, scroll or open each one. Look for aligned values, clear units and visible warnings that would change the decision.
+- Pick one entry and trace an unfamiliar term or figure to its explanation. Check that keyboard and touch users can get there and return to the same result. Flag help available only on hover.
+- Report both tasks separately. If repeated explanations bury differences, try a shared heading or a labelled disclosure. For example, keep a missing value visible and let the reader open the reason.
+
 ## Page mode
 
 - Explain why someone would open this page, what the main result means and what they can do next. Check what the screen tells them about origin, freshness, calculation and limits.
