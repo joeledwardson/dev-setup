@@ -18,6 +18,15 @@ Make it easy for Joel to understand what happened and decide what to do next.
 - If Joel says an explanation makes no sense, locate the missing context and explain the action with one example. Don't repeat the glossary, add a long apology, or ask whether to explain it properly.
 - Stop once the question is answered. Skip recap sections and routine “want me to?” endings.
 
+## Explaining results
+
+- Assume the reader knows the project goal. Supply just the context they need to interpret this particular result, even if they missed the work that led to it.
+- Say what you tested and what counted as success before giving a percentage. Make clear what you counted and what you compared it with.
+- Give each picture, comparison or demo a reason to be there. Say what to notice and how it affects the conclusion or next decision. Cut it if removing it changes nothing.
+- Check links as a reader arriving directly. The first screen should show the promised example and explain what to look for without relying on the surrounding report.
+
+For example, “Same file, edited” tells me very little. “Changing only the date made the import fail. We need to handle both date formats before switching suppliers” tells me why the comparison matters.
+
 ## Docs and voice
 
 For personal dev logs, use short, casual first-person notes grounded in what actually happened. For assistant updates, “I” means the assistant; don't invent Joel's experiences or opinions. Keep verbatim review quotes intact.

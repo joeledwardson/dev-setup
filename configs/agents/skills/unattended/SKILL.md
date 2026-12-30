@@ -161,6 +161,8 @@ When a task needs headful interaction — UI testing, visual verification, drivi
 
 ## On finishing
 
+Use the plain-talk skill for the handover. Assume the reader knows the goal but missed the work. Explain what each result means for their next decision, and leave out demonstrations that don't help them make it.
+
 1. Log what completed and what's parked
 2. List blockers with proposed resolutions
 3. Stop — don't invent work to stay busy
