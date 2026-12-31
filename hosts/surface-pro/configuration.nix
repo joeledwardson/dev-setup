@@ -1,5 +1,5 @@
 # Surface Pro 7. Use the desktop apps without the workstation services.
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 let
   hostKeys = import ../../secrets/host-keys.nix;
   userKeys = import ../../secrets/user-keys.nix;
@@ -89,6 +89,55 @@ in
   # Keep warnings visible while Hyprland starts and exports its session variables.
   environment.sessionVariables.UWSM_SILENT_START = "1";
   environment.sessionVariables.UWSM_WAIT_VARNAMES_SETTLETIME = "0";
+
+  # Load the session binaries and their libraries while the login prompt is up.
+  # A private runtime directory keeps this independent of the user's session.
+  systemd.services.desktop-preload = {
+    wantedBy = [ "graphical.target" ];
+    after = [ "greetd.service" ];
+    serviceConfig = {
+      DynamicUser = true;
+      RuntimeDirectory = "desktop-preload";
+    };
+    environment.XDG_RUNTIME_DIR = "/run/desktop-preload";
+    environment.HOME = "/run/desktop-preload";
+    script = ''
+      ${pkgs.uwsm}/bin/uwsm --version
+      ${pkgs.hyprland}/bin/Hyprland --version
+      ${pkgs.waybar}/bin/waybar --version
+    '';
+  };
+
+  # Skip decoding Hyprland's 8K background before hyprpaper takes over.
+  environment.etc."hypr/surface.lua".text = ''
+    hl.config { misc = { disable_hyprland_logo = true } }
+  '';
+  systemd.user.tmpfiles.rules = [
+    "L %h/.config/hypr/hyprland_custom.lua - - - - /etc/hypr/surface.lua"
+  ];
+  # The config reload hook can run before hyprpaper has opened its socket.
+  systemd.user.services.hyprpaper = {
+    path = [ pkgs.hyprland pkgs.findutils ];
+    postStart = ''
+      for attempt in {1..40}; do
+        if test -S "$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.hyprpaper.sock"; then
+          ${pkgs.bash}/bin/bash "$HOME/.config/hypr/scripts/randomise-wallpaper.sh" || true
+          break
+        fi
+        sleep 0.05
+      done
+    '';
+  };
+
+  # Let the first desktop start before Paseo compiles its plugins.
+  systemd.services.paseo.wantedBy = lib.mkForce [ ];
+  systemd.timers.paseo = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnBootSec = "20s";
+      AccuracySec = "1s";
+    };
+  };
 
   # Compress cold pages and keep local builds from competing for all 8 GB.
   zramSwap.enable = true;
