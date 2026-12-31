@@ -35,7 +35,7 @@ failures = ["+output:NEW_FINDING", "+output:AGENT_REPORTED_ERROR"]
 # Alerts once per release; a date that sells out again can alert again.
 [tasks.we-saw-that]
 description = "\"We Saw That\" tickets for 2 in London on FIXR and Ticketmaster"
-cron = "*/15 * * * *"   # every 15 minutes
+cron = "0 7 * * *"   # 07:00 daily
 timeout = "10m"
 shell = "/bin/bash"
 working_dir = "."

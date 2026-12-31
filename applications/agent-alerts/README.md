@@ -60,7 +60,7 @@ AGENT_ALERTS_STATE_DIR=$(mktemp -d) ./check-we-saw-that
 |---|---|---|
 | `amex-transfers` | daily 10:15 UK | new UK Amex Membership Rewards transfer bonuses to airlines or hotels |
 | `lotr` | Sun 09:00 | future Lord of the Rings concerts at the Royal Albert Hall |
-| `we-saw-that` | every 15 min | are "We Saw That" tickets for 2 back on sale in London (FIXR Kingsway and Ticketmaster) |
+| `we-saw-that` | daily 07:00 UK | are "We Saw That" tickets for 2 back on sale in London (FIXR Kingsway and Ticketmaster) |
 | `zed-keyboard-prompts` | Mon 07:30 | can dialogs and "install this extension?" prompts be answered by keyboard |
 | `zed-extension-install` | Mon 08:00 | can extensions and ACP agents be installed without a mouse |
 | `zed-remote-sessions` | Mon 08:30 | do agent threads survive a disconnect and follow the user between machines |
