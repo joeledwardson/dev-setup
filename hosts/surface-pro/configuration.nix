@@ -1,5 +1,5 @@
 # Surface Pro 7. Use the desktop apps without the workstation services.
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 let
   hostKeys = import ../../secrets/host-keys.nix;
   userKeys = import ../../secrets/user-keys.nix;
@@ -31,6 +31,7 @@ in
       configurationLimit = 3;
       font = "${pkgs.dejavu_fonts}/share/fonts/truetype/DejaVuSansMono.ttf";
       fontSize = 40;
+      splashImage = null;
     };
   };
 
@@ -89,6 +90,24 @@ in
   # Keep warnings visible while Hyprland starts and exports its session variables.
   environment.sessionVariables.UWSM_SILENT_START = "1";
   environment.sessionVariables.UWSM_WAIT_VARNAMES_SETTLETIME = "0";
+
+  # Skip decoding Hyprland's 8K background before hyprpaper takes over.
+  environment.etc."hypr/surface.lua".text = ''
+    hl.config { misc = { disable_hyprland_logo = true } }
+  '';
+  systemd.user.tmpfiles.rules = [
+    "L %h/.config/hypr/hyprland_custom.lua - - - - /etc/hypr/surface.lua"
+  ];
+
+  # Let the first desktop start before Paseo compiles its plugins.
+  systemd.services.paseo.wantedBy = lib.mkForce [ ];
+  systemd.timers.paseo = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnBootSec = "20s";
+      AccuracySec = "1s";
+    };
+  };
 
   # Compress cold pages and keep local builds from competing for all 8 GB.
   zramSwap.enable = true;
