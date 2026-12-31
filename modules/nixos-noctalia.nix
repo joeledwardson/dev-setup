@@ -26,6 +26,8 @@
     # graphical session so Noctalia receives logind lock requests.
     script = ''
       export XDG_SESSION_ID="$(${pkgs.systemd}/bin/loginctl show-user "$USER" -p Display --value)"
+      # Apps launched by Noctalia need firefox-open-url to find the last-used profile.
+      export PATH="$HOME/.local/bin:$PATH"
       exec ${pkgs-unstable.noctalia}/bin/noctalia
     '';
     serviceConfig = {
