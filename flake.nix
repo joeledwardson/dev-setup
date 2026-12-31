@@ -10,7 +10,6 @@
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     # Keep degen-home on the cached Vulkan build until unstable packages shaderc offline.
     nixpkgs-ollama.url = "github:NixOS/nixpkgs/0e38b80e89954d74990f056730ca713b6d95cdd6";
-    paseo.url = "github:getpaseo/paseo/v0.21.3";
     # Update on dev-box. Only the module directory should enter the store, never the face photos.
     face-stream.url = "path:/home/claude/facial-recognition/nix";
     # Pin tracked collector code from dev-box and keep local snapshots out of the store.

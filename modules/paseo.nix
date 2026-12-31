@@ -2,28 +2,16 @@
 # without caddy enabled the vhost is inert: use hostName "localhost" and open http://localhost:<port>
 # login: add a direct connection to the web UI's own URL, password from `sudo cat /run/agenix/paseo-env`
 # desktop = true also installs the Electron desktop app; only useful on hosts with a graphical session
-# the official Paseo flake supplies the version-matched server and CLI
+# nixpkgs-unstable supplies the server, CLI and desktop app, prebuilt on cache.nixos.org.
+# Do not overrideAttrs them: any override forces a local build that downloads the whole npm tree.
 { hostName, port, user, desktop ? false }:
-{ pkgs, config, inputs, ... }:
+{ pkgs, pkgs-unstable, config, ... }:
 
 let
   nodejs = pkgs.nodejs_22;
-  paseoPackages = inputs.paseo.packages.${pkgs.stdenv.hostPlatform.system};
-  upstream = paseoPackages.paseo;
-  paseo = upstream.overrideAttrs (old: {
-    # Paseo's Nix build skips postinstall, which patches bottom-sheet before bundling the web UI.
-    preBuild = (old.preBuild or "") + ''
-      npm run postinstall
-    '';
-  });
-  paseoDesktop = paseoPackages.desktop.overrideAttrs (old: {
-    # Same reason as the daemon, but here it breaks the renderer outright: the electron
-    # export bundles the web UI against unpatched deps, and the app dies on first render
-    # with a minified React error #130 (undefined element type). Upstream issue #7673.
-    preBuild = (old.preBuild or "") + ''
-      npm run postinstall
-    '';
-  });
+  # Both builds already run `npm run postinstall` (upstream issue #7673), so no patching is needed here.
+  paseo = pkgs-unstable.paseo;
+  paseoDesktop = pkgs-unstable.paseo.desktop;
   # Plugins are loaded as "directory" sources from /etc/paseo/plugins/<id>.
   # The daemon compiles their TypeScript itself, but never runs a manifest "build" step
   # or installs npm dependencies for a directory source, so any node_modules come from here.
@@ -61,21 +49,21 @@ let
   # dotbot-linked Claude and Codex hook files identical on every machine.
   # 2.8.0 stops Setup and What's new freezing Paseo when they open over one of Paseo's own dialogs.
   followUpTarball = pkgs.fetchurl {
-    url = "https://registry.npmjs.org/paseo-follow-up/-/paseo-follow-up-2.8.1.tgz";
-    hash = "sha512-/TFap8pudVxMqvCVpCm1MVT8fMyF4rn/9BMofAVcXwZmFTYGAosukNjsn883JEd4Srx4VSHYJmQBOCPHdYX+UA==";
+    url = "https://registry.npmjs.org/paseo-follow-up/-/paseo-follow-up-2.11.2.tgz";
+    hash = "sha512-hKrZ67A/5mhw3pKl9LSNdd46QGpVDQZXwdIbnPbsCbUYYli+97mmFY3A8NX+deDHD01XSrbmWQIUJYj3+FeZtw==";
   };
-  followUpPlugin = pkgs.runCommand "paseo-plugin-follow-up-2.8.1" { } ''
+  followUpPlugin = pkgs.runCommand "paseo-plugin-follow-up-2.11.2" { } ''
     mkdir -p $out
     tar -xzf ${followUpTarball} -C $out --strip-components=1
   '';
 
   # Host monitor, https://paseo.sh/plugins/a31521424/host-monitor
-  # Not on npm. Lives in a subdirectory of a Git repo and has no dependencies.
+  # Not on npm. Lives in a subdirectory of a Git repo and has no runtime dependencies (only devDependencies for typings).
   paseoKitSource = pkgs.fetchFromGitHub {
     owner = "a31521424";
     repo = "paseo-kit";
-    rev = "c1e9e5bef734a4aa83e082c448e66f7aaf14af03";
-    hash = "sha256-e37jaxdfrVz2+ztcsDxbD9Y2kp7kat+jwnG3lIvHLTY=";
+    rev = "c44fd84746f8a48dc4c28908584063da7bb5658c";
+    hash = "sha256-FTpVPIsEr+ZrerGFtvd0QTKexPh5AH1yZNy/oYeazBo=";
   };
   hostMonitorPlugin = "${paseoKitSource}/plugins/host-monitor";
 
@@ -101,27 +89,27 @@ let
   betterPaseoSource = pkgs.fetchFromGitHub {
     owner = "RoundRedDot";
     repo = "better-paseo";
-    rev = "a97ad43562d168fc1613f94906ad19fcf2c72f87";
-    hash = "sha256-gWcI5uRJUeVvAaxr9pMJthPbAWjsbAonMGQk2gwDxL4=";
+    rev = "922dda4e2d8ee95172037e1f0d402c99b8c7ca44";
+    hash = "sha256-iMf17YBPNCbRCFtLb9h+t9OjYf7vmbNV5i4QmlyzrPs=";
   };
   # Keybindings, https://paseo.sh/plugins/lmgarret/keybindings
   # Ships plain TypeScript with no runtime dependencies and no build step, so the unpacked npm
   # artifact is the whole plugin. It supplies ~/.paseo/keybindings.json (see install.conf.yaml).
   keybindingsTarball = pkgs.fetchurl {
-    url = "https://registry.npmjs.org/@lmgarret/paseo-keybindings/-/paseo-keybindings-0.4.0.tgz";
-    hash = "sha256-Cnl4vwvZF/sSlp3yY+sgo2E9Nv65VgRVoTUd4u5JPyg=";
+    url = "https://registry.npmjs.org/@lmgarret/paseo-keybindings/-/paseo-keybindings-0.5.0.tgz";
+    hash = "sha256-UMN8uP06tRrQ/ldyf+vnMMDMMRb7d4VOoaGRUXkyLK8=";
   };
-  keybindingsPlugin = pkgs.runCommand "paseo-plugin-keybindings-0.4.0" { } ''
+  keybindingsPlugin = pkgs.runCommand "paseo-plugin-keybindings-0.5.0" { } ''
     mkdir -p $out
     tar -xzf ${keybindingsTarball} -C $out --strip-components=1
   '';
   betterPaseoPlugin = pkgs.stdenv.mkDerivation {
     pname = "paseo-plugin-better-paseo";
-    version = "1.7.0";
+    version = "1.12.0";
     src = betterPaseoSource;
     npmDeps = pkgs.fetchNpmDeps {
       src = betterPaseoSource;
-      hash = "sha256-cdqAerqUMp1YYdA/3Gf89ZrnYTbVMdw1OlOTv24Lz2A=";
+      hash = "sha256-zWMcCbBGvo7JujGxkZVfVHmQL2wxpeC1rP71c7iOha4=";
     };
     npmInstallFlags = [ "--omit=dev" ];
     nativeBuildInputs = [ nodejs pkgs.npmHooks.npmConfigHook ];
