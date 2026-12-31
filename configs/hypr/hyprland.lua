@@ -468,6 +468,8 @@ end)
 --## AUTOSTART ##
 
 hl.on('hyprland.start', function()
+  -- The real desktop uses UWSM. The standalone trial guest does not.
+  hl.exec_cmd 'command -v uwsm >/dev/null && uwsm finalize HYPRLAND_INSTANCE_SIGNATURE'
   hl.exec_cmd 'dconf write /org/gnome/desktop/interface/color-scheme "\'prefer-dark\'"'
   hl.exec_cmd 'dconf write /org/gnome/desktop/interface/gtk-theme "\'Tokyonight-Dark\'"'
   hl.exec_cmd 'dconf write /org/gnome/desktop/interface/icon-theme "\'Flat-Remix-Blue-Dark\'"'
