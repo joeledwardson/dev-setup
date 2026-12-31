@@ -25,7 +25,7 @@ end
 --### VARIABLES ###
 
 local terminal = 'kitty'
-local menu = 'fuzzel'
+local menu = 'noctalia msg panel-toggle launcher'
 local active_colour = { colors = { 'rgba(b5e853ee)', 'rgba(b5e853ee)' }, angle = 45 }
 local groupbar_active_colour = 'rgba(b5e853ff)'
 -- string form of active_colour, for set_prop (which only accepts strings)
@@ -248,19 +248,20 @@ hl.bind(mainMod .. '+Z', function()
     hl.dispatch(hl.dsp.window.fullscreen())
   end
 end)
-hl.bind(mainMod .. '+V', hl.dsp.exec_cmd 'cliphist list | fuzzel --dmenu | cliphist decode | wl-copy')
+hl.bind(mainMod .. '+V', hl.dsp.exec_cmd 'noctalia msg panel-toggle clipboard')
 hl.bind(mainMod .. '+SHIFT+C', hl.dsp.exec_cmd(HOME .. '/.config/hypr/scripts/copy-code.sh'))
 hl.bind(mainMod .. '+space', hl.dsp.exec_cmd(menu))
-hl.bind(mainMod .. '+backspace', hl.dsp.exec_cmd(HOME .. '/.config/hypr/scripts/shutdown.sh'))
+hl.bind(mainMod .. '+backspace', hl.dsp.exec_cmd 'noctalia msg panel-toggle session')
 hl.bind(mainMod .. '+I', hl.dsp.layout 'togglesplit')
 hl.bind(mainMod .. '+SHIFT+X', hl.dsp.exec_cmd 'hyprshot -m active -m window --clipboard-only')
 hl.bind(mainMod .. '+X', hl.dsp.exec_cmd(HOME .. '/.config/hypr/scripts/screenshot.sh'))
 hl.bind(mainMod .. '+R', hl.dsp.exec_cmd "hyprctl reload && notify-send Hyprland 'Reloaded successfully' || notify-send Hyprland 'Reload failed'")
-hl.bind('CTRL+ALT+L', hl.dsp.exec_cmd(HOME .. '/.config/hypr/scripts/lock.sh'))
--- Works while locked: kill a frozen lock screen and start a fresh one.
--- The screen stays locked in between (needs allow_session_lock_restore).
-hl.bind('CTRL+ALT+SHIFT+L', hl.dsp.exec_cmd('kill -9 $(pidof swaylock-plugin); sleep 1; ' .. HOME .. '/.config/hypr/scripts/lock.sh'), { locked = true })
-hl.bind(mainMod .. '+C', hl.dsp.exec_cmd 'swaync-client --close-all')
+hl.bind('CTRL+ALT+L', hl.dsp.exec_cmd 'noctalia msg session lock')
+hl.bind(mainMod .. '+A', hl.dsp.exec_cmd 'noctalia msg panel-toggle control-center')
+hl.bind(mainMod .. '+CTRL+comma', hl.dsp.exec_cmd 'noctalia msg settings-toggle')
+hl.bind('ALT+Tab', hl.dsp.exec_cmd 'noctalia msg window-switcher hold')
+hl.bind('ALT+SHIFT+Tab', hl.dsp.exec_cmd 'noctalia msg window-switcher hold reverse')
+hl.bind(mainMod .. '+C', hl.dsp.exec_cmd 'noctalia msg notification-clear-active')
 hl.bind(mainMod .. '+TAB', hl.dsp.window.cycle_next())
 hl.bind(mainMod .. '+ALT+m', hl.dsp.exec_cmd(HOME .. '/.config/hypr/scripts/window-menu.sh'))
 hl.bind(mainMod .. '+b', hl.dsp.exec_cmd 'rofimoji --action clipboard')
@@ -328,12 +329,12 @@ hl.bind(mainMod .. '+SHIFT+k', hl.dsp.window.resize { x = 0, y = -resizeStep, re
 hl.bind(mainMod .. '+SHIFT+j', hl.dsp.window.resize { x = 0, y = resizeStep, relative = true }, { repeating = true })
 
 -- Media / volume (locked = works on lockscreen)
-hl.bind('XF86AudioRaiseVolume', hl.dsp.exec_cmd 'swayosd-client --output-volume raise', { locked = true })
-hl.bind('XF86AudioLowerVolume', hl.dsp.exec_cmd 'swayosd-client --output-volume lower', { locked = true })
-hl.bind('XF86AudioMute', hl.dsp.exec_cmd 'swayosd-client --output-volume mute-toggle', { locked = true })
-hl.bind('XF86AudioMicMute', hl.dsp.exec_cmd 'swayosd-client --input-volume mute-toggle', { locked = true })
-hl.bind('XF86MonBrightnessUp', hl.dsp.exec_cmd 'swayosd-client --brightness raise', { locked = true })
-hl.bind('XF86MonBrightnessDown', hl.dsp.exec_cmd 'swayosd-client --brightness lower', { locked = true })
+hl.bind('XF86AudioRaiseVolume', hl.dsp.exec_cmd 'noctalia msg volume-up', { locked = true })
+hl.bind('XF86AudioLowerVolume', hl.dsp.exec_cmd 'noctalia msg volume-down', { locked = true })
+hl.bind('XF86AudioMute', hl.dsp.exec_cmd 'noctalia msg volume-mute', { locked = true })
+hl.bind('XF86AudioMicMute', hl.dsp.exec_cmd 'noctalia msg mic-mute', { locked = true })
+hl.bind('XF86MonBrightnessUp', hl.dsp.exec_cmd 'noctalia msg brightness-up', { locked = true })
+hl.bind('XF86MonBrightnessDown', hl.dsp.exec_cmd 'noctalia msg brightness-down', { locked = true })
 hl.bind('XF86AudioNext', hl.dsp.exec_cmd 'playerctl next', { locked = true })
 hl.bind('XF86AudioPause', hl.dsp.exec_cmd 'playerctl play-pause', { locked = true })
 hl.bind('XF86AudioPlay', hl.dsp.exec_cmd 'playerctl play-pause', { locked = true })
@@ -355,7 +356,8 @@ hl.bind('XF86AudioPrev', hl.dsp.exec_cmd 'playerctl previous', { locked = true }
 --   scroll         = j/k, d/u, gg/G reading
 --   vim            = move over and edit on-screen text
 -- Click after the hint overlay closes so it can't swallow the click.
-hl.bind(mainMod .. '+F', hl.dsp.exec_cmd("neru hints --action move_mouse --on-exit 'action left_click'"))
+-- Scan the whole screen so the bar and popups get hints too.
+hl.bind(mainMod .. '+F', hl.dsp.exec_cmd("neru hints --capture-scope screen --action move_mouse --on-exit 'action left_click'"))
 hl.bind(mainMod .. '+SHIFT+F', hl.dsp.exec_cmd('neru hints'))
 hl.bind(mainMod .. '+d', hl.dsp.exec_cmd('neru recursive_grid'))
 hl.bind(mainMod .. '+SHIFT+d', hl.dsp.exec_cmd('neru grid'))
@@ -466,25 +468,14 @@ end)
 --## AUTOSTART ##
 
 hl.on('hyprland.start', function()
-  -- Export WAYLAND_DISPLAY/HYPRLAND_INSTANCE_SIGNATURE into the systemd user
-  -- manager + D-Bus and signal session readiness. This is what activates
-  -- graphical-session.target under uwsm, so its services (cliphist, swayosd,
-  -- hyprpaper, hyprwhspr-rs) start with THIS session's Wayland env. Without it
-  -- they inherit stale vars from a previous compositor and fail to connect.
-  hl.exec_cmd 'uwsm finalize HYPRLAND_INSTANCE_SIGNATURE'
+  -- The real desktop uses UWSM. The standalone trial guest does not.
+  hl.exec_cmd 'command -v uwsm >/dev/null && uwsm finalize HYPRLAND_INSTANCE_SIGNATURE'
   hl.exec_cmd 'dconf write /org/gnome/desktop/interface/color-scheme "\'prefer-dark\'"'
   hl.exec_cmd 'dconf write /org/gnome/desktop/interface/gtk-theme "\'Tokyonight-Dark\'"'
   hl.exec_cmd 'dconf write /org/gnome/desktop/interface/icon-theme "\'Flat-Remix-Blue-Dark\'"'
   hl.exec_cmd 'dconf write /org/gnome/desktop/interface/document-font-name "\'SpaceMono Nerd Font Regular 11\'"'
   hl.exec_cmd 'dconf write /org/gnome/desktop/interface/font-name "\'SpaceMono Nerd Font Regular 11\'"'
   hl.exec_cmd 'dconf write /org/gnome/desktop/interface/monospace-font-name "\'SpaceMono Nerd Font Mono Regular 11\'"'
-end)
-
-hl.on('config.reloaded', function()
-  -- graphical-session.target is activated by `uwsm finalize` (see hyprland.start);
-  -- user services (udiskie, hyprpaper, swayosd-server, cliphist) are bound to it
-  -- via partOf and cycle with the session — no manual target start needed here.
-  hl.exec_cmd('sleep 1 && ' .. HOME .. '/.config/hypr/scripts/randomise-wallpaper.sh')
 end)
 
 -- per-machine overrides; loaded last so they win. Missing file is fine; a real

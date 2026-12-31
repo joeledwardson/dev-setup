@@ -114,11 +114,21 @@ in
     "claude"
   ];
 
-  # kitty terminal support for SSH
+  # Manage local test VMs without starting guests on boot.
+  virtualisation.libvirtd = {
+    enable = true;
+    onBoot = "ignore";
+    qemu.swtpm.enable = true;
+  };
+  virtualisation.spiceUSBRedirection.enable = true;
+  programs.virt-manager.enable = true;
+
   environment.systemPackages = with pkgs; [
+    (callPackage ../../pkgs/dictate { })
     cdrkit # Builds the cloud-init seed ISO used by local Packer images.
     kitty.terminfo
     qemu_kvm # Runs the local Packer image build with KVM acceleration.
+    vagrant
     wtype # Wayland text input
     wayvnc # Wayland VNC server for remote check-ins
   ];

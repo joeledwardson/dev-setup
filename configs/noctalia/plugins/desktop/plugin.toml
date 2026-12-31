@@ -1,0 +1,17 @@
+id = "local/desktop"
+name = "Desktop indicators"
+version = "1.0.0"
+plugin_api = 63
+description = "Hyprland focus, group mode, microphone and screen recording"
+
+[[widget]]
+id = "focus"
+entry = "focus.luau"
+
+[[widget]]
+id = "voice"
+entry = "voice.luau"
+
+[[widget]]
+id = "capture"
+entry = "capture.luau"

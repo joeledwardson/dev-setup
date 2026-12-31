@@ -1,5 +1,5 @@
 # Surface Pro 7. Use the desktop apps without the workstation services.
-{ lib, pkgs, ... }:
+{ lib, pkgs, pkgs-unstable, ... }:
 let
   hostKeys = import ../../secrets/host-keys.nix;
   userKeys = import ../../secrets/user-keys.nix;
@@ -104,31 +104,17 @@ in
     script = ''
       ${pkgs.uwsm}/bin/uwsm --version
       ${pkgs.hyprland}/bin/Hyprland --version
-      ${pkgs.waybar}/bin/waybar --version
+      ${pkgs-unstable.noctalia}/bin/noctalia --version
     '';
   };
 
-  # Skip decoding Hyprland's 8K background before hyprpaper takes over.
+  # Skip decoding Hyprland's 8K background before Noctalia takes over.
   environment.etc."hypr/surface.lua".text = ''
     hl.config { misc = { disable_hyprland_logo = true } }
   '';
   systemd.user.tmpfiles.rules = [
     "L %h/.config/hypr/hyprland_custom.lua - - - - /etc/hypr/surface.lua"
   ];
-  # The config reload hook can run before hyprpaper has opened its socket.
-  systemd.user.services.hyprpaper = {
-    path = [ pkgs.hyprland pkgs.findutils ];
-    postStart = ''
-      for attempt in {1..40}; do
-        if test -S "$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.hyprpaper.sock"; then
-          ${pkgs.bash}/bin/bash "$HOME/.config/hypr/scripts/randomise-wallpaper.sh" || true
-          break
-        fi
-        sleep 0.05
-      done
-    '';
-  };
-
   # Let the first desktop start before Paseo compiles its plugins.
   systemd.services.paseo.wantedBy = lib.mkForce [ ];
   systemd.timers.paseo = {
