@@ -2,15 +2,6 @@
   "hooks": {
     "SessionStart": [
       {
-        "matcher": "startup|resume",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash ~/.config/tmux/plugins/tmux-agent-sidebar/hook.sh codex session-start"
-          }
-        ]
-      },
-      {
         "hooks": [
           {
             "type": "command",
@@ -21,14 +12,6 @@
       }
     ],
     "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash ~/.config/tmux/plugins/tmux-agent-sidebar/hook.sh codex user-prompt-submit"
-          }
-        ]
-      },
       {
         "hooks": [
           {
@@ -44,14 +27,6 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash ~/.config/tmux/plugins/tmux-agent-sidebar/hook.sh codex activity-log"
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
             "command": "if [ -f \"$HOME\"/'.paseo/plugin-data/follow-up/agent-hook.mjs' ]; then node \"$HOME\"/'.paseo/plugin-data/follow-up/agent-hook.mjs'; fi # paseo-follow-up-hook",
             "timeout": 10
           }
@@ -59,14 +34,6 @@
       }
     ],
     "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash ~/.config/tmux/plugins/tmux-agent-sidebar/hook.sh codex stop"
-          }
-        ]
-      },
       {
         "hooks": [
           {

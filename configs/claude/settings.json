@@ -113,16 +113,7 @@
   "enabledPlugins": {
     "pyright-lsp@claude-plugins-official": true,
     "gopls-lsp@claude-plugins-official": true,
-    "tmux-agent-sidebar@hiroppy": true,
     "superpowers@claude-plugins-official": true
-  },
-  "extraKnownMarketplaces": {
-    "hiroppy": {
-      "source": {
-        "source": "directory",
-        "path": "~/.config/tmux/plugins/tmux-agent-sidebar"
-      }
-    }
   },
   "effortLevel": "high",
   "modelSettings": {

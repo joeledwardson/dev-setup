@@ -11,7 +11,7 @@ can be installed for the project that needs them.
 | Fuzzy completion, history and search | fzf, fd, ripgrep |
 | Git and aliases, `lg` | git, git-delta, lazygit, openssh |
 | Reading files and help | bat, less, man-db, file |
-| Terminal multiplexer, agent picker (`Alt-p`) | tmux, ccmux (pinned GitHub release binary) |
+| Terminal multiplexer and remote host switcher | tmux, Python |
 | JSON helpers and downloads | jq, curl |
 
 Neovim 0.12.5 is installed from the official x86-64 release archive and checked
@@ -20,7 +20,7 @@ changing releases. Docker copies the whole `configs/nvim/lua/core/` directory
 alongside `init_core.lua`, renamed to `init.lua`, and installs its plugins with
 `nvim -l`. The desktop pack lockfile is not copied.
 
-No Python/pip, Node/npm, PostgreSQL libraries, GCC/make, uv, standalone Vim,
+No pip, Node/npm, PostgreSQL libraries, GCC/make, uv, standalone Vim,
 fastfetch, wget, unzip, net-tools or socat are explicitly installed. The
 container's `vim` and `nvimc` aliases both run Neovim core.
 

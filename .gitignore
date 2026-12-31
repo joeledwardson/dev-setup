@@ -57,7 +57,7 @@ result
 # agent-native visual-plan scratch (local, has bridge tokens)
 plans/
 
-# worktrees (tmux agent sidebar)
+# legacy worktrees
 .worktrees/
 # worktrees (git wt)
 .wt/

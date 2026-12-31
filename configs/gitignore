@@ -14,7 +14,7 @@
 # python cache files
 **/__pycache__
 
-# worktrees (git wt + tmux agent sidebar, both pointed at .wt)
+# worktrees (git wt)
 .wt/
-# legacy sidebar default, until existing .worktrees/ dirs are moved
+# legacy worktrees
 .worktrees/
