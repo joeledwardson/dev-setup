@@ -70,7 +70,13 @@ in
   hardware.bluetooth.enable = true;
   services.blueman.enable = true;
   services.libinput.enable = true;
-  services.logind.settings.Login.HandlePowerKey = "suspend";
+  # Fall back to ordinary suspend if hibernation is unavailable.
+  services.logind.settings.Login = {
+    HandlePowerKey = "sleep";
+    HandleLidSwitch = "sleep";
+    SleepOperation = "suspend-then-hibernate suspend";
+  };
+  systemd.sleep.settings.Sleep.HibernateDelaySec = "30min";
   services.udisks2.enable = true;
   security.rtkit.enable = true;
   services.pipewire = {
