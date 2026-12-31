@@ -59,11 +59,13 @@ let
 
   # Host monitor, https://paseo.sh/plugins/a31521424/host-monitor
   # Not on npm. Lives in a subdirectory of a Git repo and has no runtime dependencies (only devDependencies for typings).
+  # Last commit before 9ceba3d, which declares "paseo": ">=0.23.0" and refuses to load on older daemons.
+  # Stay here until nixpkgs ships Paseo 0.23.
   paseoKitSource = pkgs.fetchFromGitHub {
     owner = "a31521424";
     repo = "paseo-kit";
-    rev = "c44fd84746f8a48dc4c28908584063da7bb5658c";
-    hash = "sha256-FTpVPIsEr+ZrerGFtvd0QTKexPh5AH1yZNy/oYeazBo=";
+    rev = "7952b362ff93fb2af53bb346529b5ad1d432b724";
+    hash = "sha256-5S1se1YRs4au+tMvrVsOg77jTpVqWr/4hmkgqgN8rjw=";
   };
   hostMonitorPlugin = "${paseoKitSource}/plugins/host-monitor";
 
