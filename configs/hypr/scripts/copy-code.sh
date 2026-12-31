@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
-# Copy the last verification code stashed by configs/swaync/stash-code.sh
-# to the clipboard.
+# Copy the last code saved by notification-code.service.
 #
 # Bound to SUPER+SHIFT+C in configs/hypr/hyprland.lua.
 
 set -uo pipefail
 
-codefile="${XDG_RUNTIME_DIR:-/tmp}/last-code"
+codefile="$XDG_RUNTIME_DIR/last-code"
 
 if [ ! -s "$codefile" ]; then
     notify-send -a verification-code "No code stashed" "Nothing matched since login"
@@ -14,6 +13,5 @@ if [ ! -s "$codefile" ]; then
 fi
 
 wl-copy < "$codefile"
-# code goes in the summary, not the body: a body with digits would re-trigger
-# the swaync hook that wrote it
+# The listener only inspects bodies, so put the confirmation in the summary.
 notify-send -a verification-code "Copied $(cat "$codefile")"

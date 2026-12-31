@@ -112,9 +112,13 @@ glab ssh-key add ~/.ssh/id_ed25519.pub --title $(hostname)
 ## Dotfiles
 My dotfiles are located in `configs`, where the symlinks are applied by `dotbot` via the `install.conf.yaml` configuration file
 
-Some of the configurations are built from scratch, some based off a templated, or edited from the defaults:
-- `waybar` shamelessy stolen from https://github.com/d00m1k/SimpleBlueColorWaybar
-- `swaync` shamelessy stolen from https://github.com/schererleander/hyprdots
+### Hyprland desktops
+
+The shared desktop module starts [Noctalia](https://docs.noctalia.dev/) with the graphical session. It handles the bar, launcher, notifications, clipboard, wallpaper and idle lock. The headless server and installer skip this module.
+
+Keep the Hyprland dotfiles and system build on the same revision. After switching from Waybar, sign out and back in to start a clean session. Noctalia loads the defaults and widgets from `configs/noctalia`. Personal settings in `~/.config/noctalia/config.toml` and changes made in Settings take precedence.
+
+See the [isolated desktop test](trial/README.md) for shortcuts and a way to try the setup without switching the host.
 
 ## Wallpapers
 Wallpapers shameless stolen from [mylinuxforwork dotfiles repo](https://github.com/mylinuxforwork/dotfiles/tree/main)

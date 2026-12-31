@@ -6,7 +6,9 @@ let
   passwordHash = builtins.getEnv "TRIAL_HASH";
   guest = repo.inputs.nixpkgs.lib.nixosSystem {
     inherit system;
+    specialArgs.pkgs-unstable = unstable;
     modules = [
+      ../modules/nixos-noctalia.nix
       ({ lib, pkgs, ... }: {
         networking.hostName = "noctalia-lab";
         system.stateVersion = "26.05";
@@ -43,11 +45,6 @@ let
           pulse.enable = true;
           alsa.enable = true;
         };
-        services.upower.enable = true;
-        systemd.user.services.notification-code = import ./notification-code.nix {
-          inherit pkgs;
-          user = "tester";
-        };
         services.greetd = {
           enable = true;
           settings.default_session = {
@@ -65,7 +62,7 @@ let
         };
         fonts.packages = with pkgs; [ nerd-fonts.space-mono noto-fonts noto-fonts-color-emoji ];
         environment.systemPackages = with pkgs; [
-          unstable.noctalia repo.packages.${system}.dictate repo.inputs.neru.packages.${system}.default
+          repo.packages.${system}.dictate repo.inputs.neru.packages.${system}.default
           kitty fuzzel jq socat libnotify grim slurp hyprshot wf-recorder wl-clipboard
           playerctl wireplumber pulseaudio alsa-utils brightnessctl wtype yazi
           pavucontrol htop procps xdg-utils ripgrep networkmanagerapplet

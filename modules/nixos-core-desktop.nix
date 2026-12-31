@@ -1,9 +1,11 @@
 # Core desktop: minimum packages for a functional Hyprland desktop
-{ pkgs, inputs, ... }:
+{ pkgs, ... }:
 let
   xa11y = pkgs.callPackage ../packages/xa11y.nix { };
 in
 {
+
+  imports = [ ./nixos-noctalia.nix ];
 
   # block list for vimium sites (handled at the brave level NOT at the vimium extension config level)
   environment.etc."brave/policies/managed/vimium.json".text =
@@ -24,23 +26,19 @@ in
     (brave.override { commandLineArgs = "--force-renderer-accessibility"; })
     xa11y
 
-    ### desktop core (referenced by hyprland.conf)
+    ### desktop core (referenced by hyprland.lua)
     networkmanagerapplet # nm-applet tray icon
     pavucontrol # pulse audio GTK volume control
-    cliphist # wayland-native clipboard history manager
     fuzzel # new launcher to replace rofi/wofi
-    hyprpaper # hyprland wallpaper
     hyprshot # screenshotting tool
     grim # Screenshot utility
     slurp # Region selection tool
     wf-recorder # screen recording, driven by the Super+X menu (screenshot.sh)
     wl-clipboard # Command-line copy/paste utilities
-    brightnessctl # backlight control (used in hyprland.conf keybinds)
-    swayosd # OSD popups for volume/brightness/caps (used in hyprland.conf keybinds)
+    brightnessctl # manual backlight control
     playerctl # MPRIS media control (XF86AudioPlay/Pause/Next/Prev keybinds → Brave/Chromium etc.)
     hyprsunset # blue light filter
     wev # debug hyprland key events (equivalent of xev on X11)
-    swaynotificationcenter # notifications
     libnotify # send notifications to daemon
     swaylock # fallback lock screen if the Matrix one breaks: `swaylock -f`
     # Matrix rain lock screen (configs/hypr/scripts/lock.sh)
@@ -58,28 +56,6 @@ in
 
   ];
 
-  systemd.user.services.hyprpaper = {
-    description = "Hyprland wallpaper daemon";
-    after = [ "graphical-session.target" ];
-    partOf = [ "graphical-session.target" ];
-    wantedBy = [ "graphical-session.target" ];
-    serviceConfig = {
-      ExecStart = "${pkgs.hyprpaper}/bin/hyprpaper";
-      Restart = "on-failure";
-    };
-  };
-
-  systemd.user.services.swayosd-server = {
-    description = "SwayOSD — OSD popups for volume/brightness";
-    after = [ "graphical-session.target" ];
-    partOf = [ "graphical-session.target" ];
-    wantedBy = [ "graphical-session.target" ];
-    serviceConfig = {
-      ExecStart = "${pkgs.swayosd}/bin/swayosd-server";
-      Restart = "on-failure";
-    };
-  };
-
   systemd.user.services.udiskie = {
     description = "udiskie automount tray daemon";
     after = [ "graphical-session.target" ];
@@ -88,31 +64,6 @@ in
     path = [ pkgs.xdg-utils ];
     serviceConfig = {
       ExecStart = "${pkgs.udiskie}/bin/udiskie --tray --notify";
-      Restart = "on-failure";
-    };
-  };
-
-  systemd.user.services.cliphist = {
-    description = "Clipboard history daemon";
-    after = [ "graphical-session.target" ];
-    partOf = [ "graphical-session.target" ];
-    wantedBy = [ "graphical-session.target" ];
-    serviceConfig = {
-      ExecStart =
-        "${pkgs.bash}/bin/bash -c '${pkgs.wl-clipboard}/bin/wl-paste --watch ${pkgs.cliphist}/bin/cliphist store'";
-      Restart = "on-failure";
-    };
-  };
-
-  # wayland bins off clipboard afterr app closes, this keeps it
-  systemd.user.services.wl-clip-persist = {
-    description = "Keep clipboard contents alive after the source app exits";
-    after = [ "graphical-session.target" ];
-    partOf = [ "graphical-session.target" ];
-    wantedBy = [ "graphical-session.target" ];
-    serviceConfig = {
-      ExecStart =
-        "${pkgs.wl-clip-persist}/bin/wl-clip-persist --clipboard regular --ignore-event-on-error --disable-timestamps";
       Restart = "on-failure";
     };
   };
@@ -193,7 +144,6 @@ in
   services.udev.extraRules = ''
     KERNEL=="uinput", GROUP="ydotool", MODE="0660", OPTIONS+="static_node=uinput"
   '';
-  programs.waybar = { enable = true; };
   programs.hyprland = {
     enable = true;
     withUWSM = true;
@@ -201,14 +151,6 @@ in
   # swaylock needs a PAM entry to authenticate — without this passwords won't work
   security.pam.services.swaylock = { };
   security.pam.services.swaylock-plugin = { };
-
-  # Locks the screen after 5 idle minutes and turns it off once locked
-  # (configs/hypr/hypridle.conf).
-  services.hypridle.enable = true;
-  # The NixOS unit only puts hyprland, hyprlock and procps on PATH, so
-  # lock.sh couldn't find swaylock-plugin, alacritty or neo. Give it the
-  # system profile instead.
-  systemd.user.services.hypridle.path = [ "/run/current-system/sw" ];
 
   # XDG Portal for desktop integration
   # NOTE: programs.hyprland.enable already adds xdg-desktop-portal-hyprland

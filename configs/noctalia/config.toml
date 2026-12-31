@@ -45,10 +45,10 @@ stat = "cpu_temp"
 format = "{:%H:%M · %e %b}"
 
 [wallpaper]
-directory = "/tmp/shared/art"
+directory = "~/.config/hypr/wallpapers"
 
 [wallpaper.default]
-path = "/tmp/shared/art/mountain.png"
+path = "~/.config/hypr/wallpapers/mountain.png"
 
 [idle.behavior.lock]
 enabled = true
@@ -66,7 +66,7 @@ auto_update = "none"
 enabled = ["local/desktop"]
 
 [[plugins.source]]
-name = "worktree"
+name = "desktop"
 kind = "path"
 location = "~/.config/noctalia/plugins"
 enabled = true
