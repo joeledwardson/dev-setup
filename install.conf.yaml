@@ -40,6 +40,7 @@
     ~/.config/hyprwhspr-rs/config.jsonc: ./configs/hyprwhspr-rs/config.jsonc
     ~/.config/neru/config.toml: ./configs/neru/config.toml
     ~/.local/share/applications/custom: ./applications
+    ~/.local/share/applications/slack.desktop: ./configs/slack.desktop
     ~/.config/mpv/input.conf: ./configs/mpv/input.conf
     ~/.config/mpv/scripts: ./configs/mpv/scripts
     ~/.config/yazi: ./configs/yazi
