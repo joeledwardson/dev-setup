@@ -83,11 +83,8 @@ in {
   # Install terminal definitions for Kitty SSH sessions.
   environment.systemPackages = [ pkgs.kitty.terminfo ];
 
-  services.ollama = {
-    enable = true;
-
-    loadModels = [ "qwen2.5vl:3b" ];
-  };
+  # Pull qwen2.5vl:3b manually for LiteLLM so rebuilds don't depend on the model registry.
+  services.ollama.enable = true;
 
   services.litellm = {
     enable = true;

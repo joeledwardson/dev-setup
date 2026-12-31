@@ -176,7 +176,7 @@ in
 
   services.ollama = {
     enable = true;
-    loadModels = [ "gpt-oss:20b" ];
+    # Pull gpt-oss:20b manually so rebuilds don't depend on the model registry.
     host = "0.0.0.0";
     package = pkgs-unstable.ollama-cuda;
     environmentVariables = {

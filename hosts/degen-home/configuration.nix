@@ -170,18 +170,8 @@ in
   services.ollama = {
     enable = true;
     package = inputs.nixpkgs-ollama.legacyPackages.${pkgs.stdenv.hostPlatform.system}.ollama-vulkan;
-    # These are the models actually on disk. loadModels pulls on EVERY
-    # activation and the loader runs them in PARALLEL via GNU parallel, so a
-    # big model listed here means a multi-GB download starting unprompted on
-    # whatever connection is to hand - mobile tether included. Only list what
-    # is already pulled, and add new ones deliberately while on wifi.
-    # gpt-oss:20b is 13GB and fits inside the 15.7GB the iGPU exposes, so it
-    # runs entirely on the GPU. It is MoE with ~3.6B active params: on an iGPU
-    # sharing system RAM, speed tracks active params, not the total.
-    loadModels = [
-      "qwen3:4b"
-      "gpt-oss:20b"
-    ];
+    # Pull qwen3:4b and gpt-oss:20b manually on Wi-Fi. loadModels contacts the
+    # registry even for installed models and can fail a rebuild while offline.
     environmentVariables = {
       # 0.40.3 skips integrated GPUs unless this is set, so the Radeon 880M was
       # detected at startup but never used - models silently loaded onto the CPU
