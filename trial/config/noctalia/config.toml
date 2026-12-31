@@ -1,0 +1,81 @@
+[shell]
+offline_mode = true
+clipboard_enabled = true
+clipboard_auto_paste = "off"
+
+[bar]
+order = ["default"]
+
+[bar.default]
+position = "bottom"
+thickness = 46
+margin_ends = 16
+widget_spacing = 8
+start = ["launcher", "workspaces", "focus", "voice", "capture"]
+center = ["active_window"]
+end = ["tray", "caffeine", "brightness", "volume", "cpu", "ram", "temp", "battery", "clipboard", "clock", "notifications", "control-center", "session"]
+
+[widget.workspaces]
+label_source = "name"
+
+[widget.workspaces.actions]
+scroll_up = "none"
+scroll_down = "none"
+
+[widget.active_window]
+display = "text_only"
+max_length = 184
+
+[widget.tray]
+hide_passive = false
+
+[widget.cpu]
+type = "sysmon"
+stat = "cpu_usage"
+
+[widget.ram]
+type = "sysmon"
+stat = "ram_pct"
+
+[widget.temp]
+type = "sysmon"
+stat = "cpu_temp"
+
+[widget.clock]
+format = "{:%H:%M · %e %b}"
+
+[wallpaper]
+directory = "/tmp/shared/art"
+
+[wallpaper.default]
+path = "/tmp/shared/art/mountain.png"
+
+[idle.behavior.lock]
+enabled = true
+action = "lock"
+timeout = 300
+
+[idle.behavior.screen-off]
+enabled = true
+action = "screen_off"
+timeout = 360
+locked_timeout = 60
+
+[plugins]
+auto_update = "none"
+enabled = ["local/desktop"]
+
+[[plugins.source]]
+name = "worktree"
+kind = "path"
+location = "~/.config/noctalia/plugins"
+enabled = true
+
+[widget.focus]
+type = "local/desktop:focus"
+
+[widget.voice]
+type = "local/desktop:voice"
+
+[widget.capture]
+type = "local/desktop:capture"
