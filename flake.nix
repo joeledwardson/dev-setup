@@ -60,13 +60,15 @@
         "plugdev" # this is required (I think) for udiskie
         "docker" # non root access to docker
         "ydotool" # access the ydotoold socket to inject synthetic input (Wayland automation)
-        "netbird-wt0" # netbird daemon socket access for the tray UI. NB: this group only exists on the host running the netbird client; other hosts log a harmless "unknown group" warning on activation and skip it.
       ];
       mkArgs = sys: {
         pkgs-unstable = mkPkgs sys;
         inherit inputs commonGroups;
         # Other hosts need dev-box's SSH details without loading its local inputs.
         sshHostConfigs.dev-box = import ./hosts/dev-box/identity.nix;
+      };
+      workArgs = (mkArgs x86System) // {
+        commonGroups = commonGroups ++ [ "netbird-wt0" ]; # Tray access to the NetBird socket
       };
     in {
       packages.${x86System}.dictate = nixpkgs.legacyPackages.${x86System}.callPackage ./pkgs/dictate { };
@@ -78,7 +80,7 @@
         # desktop work PC
         "joel-desktop-work" = nixpkgs.lib.nixosSystem {
           system = x86System;
-          specialArgs = mkArgs x86System;
+          specialArgs = workArgs;
           modules = [
             inputs.agenix.nixosModules.default
             inputs.bootvine.nixosModules.default
@@ -95,7 +97,7 @@
         # work laptop
         "joel-degen-laptop" = nixpkgs.lib.nixosSystem {
           system = x86System;
-          specialArgs = mkArgs x86System;
+          specialArgs = workArgs;
           modules = [
             inputs.agenix.nixosModules.default
             inputs.bootvine.nixosModules.default
@@ -116,7 +118,7 @@
         # work-from-home mini PC
         "joel-wfh-rdp" = nixpkgs.lib.nixosSystem {
           system = x86System;
-          specialArgs = mkArgs x86System;
+          specialArgs = workArgs;
           modules = [
             inputs.agenix.nixosModules.default
             inputs.bootvine.nixosModules.default
@@ -133,7 +135,7 @@
         # worker207 — work-only sandbox box with a desktop
         "worker207" = nixpkgs.lib.nixosSystem {
           system = x86System;
-          specialArgs = mkArgs x86System;
+          specialArgs = workArgs;
           modules = [
             inputs.agenix.nixosModules.default
             ./modules/nixos-base.nix
