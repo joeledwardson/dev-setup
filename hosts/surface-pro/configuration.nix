@@ -86,7 +86,8 @@ in
   services.envfs.enable = true; # /bin/bash in the desktop scripts
   environment.localBinInPath = true;
   environment.sessionVariables.XDG_CONFIG_HOME = "$HOME/.config";
-  # Hyprland explicitly exports the session variables with uwsm finalize.
+  # Keep warnings visible while Hyprland starts and exports its session variables.
+  environment.sessionVariables.UWSM_SILENT_START = "1";
   environment.sessionVariables.UWSM_WAIT_VARNAMES_SETTLETIME = "0";
 
   # Compress cold pages and keep local builds from competing for all 8 GB.
