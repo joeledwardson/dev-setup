@@ -23,7 +23,9 @@ is on.
 
 - Be concise: lead with a one-line plain-language answer (what happened / why /
   next step), then give the detail.
-- Write in plain English, as if explaining to someone with no context.
+- I'm a visual learner. Lead explanations and docs with a simple diagram,
+  visual comparison or concrete example when it helps. Keep the supporting
+  text short and assume no prior knowledge.
 - Expand acronyms on first use (`SDE (Seller's Discretionary Earnings)`). For
   anything complex or research-heavy, use the `research` skill.
 - Where possible, link to documentation and online sources.
