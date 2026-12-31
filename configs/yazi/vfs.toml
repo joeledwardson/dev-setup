@@ -11,7 +11,7 @@ host = "dev-box"
 user = "claude"
 port = 22
 key_file = "~/.ssh/id_ed25519"
-custom_key = "p"
+custom_key = "d"
 
 [sftp.worker207]
 host = "worker207"
@@ -32,5 +32,5 @@ host = "joel-desktop-work"
 user = "joelyboy"
 port = 22
 key_file = "~/.ssh/id_ed25519"
-custom_key = "d"
+custom_key = "j"
 
