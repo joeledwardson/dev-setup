@@ -29,7 +29,7 @@ in
   services.resolved.enable = true;
   networking.networkmanager.dns = "systemd-resolved";
 
-  # Accept remote logins through Tailscale only.
+  # Allow key-based SSH over Tailscale and from the local IPv4 subnet.
   programs.ssh.knownHosts = hostKeys.allKnownHosts;
   services.openssh = {
     enable = true;
@@ -38,6 +38,9 @@ in
     settings.KbdInteractiveAuthentication = false;
   };
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 22 ];
+  networking.firewall.extraCommands = ''
+    iptables -w -A nixos-fw -s 192.168.1.0/24 -p tcp --dport 22 -j nixos-fw-accept
+  '';
 
   # Set the local login password with nixos-enter --root /mnt -c 'passwd jollof'
   # after nixos-install, before rebooting.
