@@ -1,5 +1,7 @@
 # Extended desktop: additional GUI apps, extra terminals, productivity tools
 {
+  config,
+  lib,
   pkgs,
   pkgs-unstable,
   inputs,
@@ -62,9 +64,6 @@
     lazpaint
     pinta
     guvcview # simple video/image capture
-
-    ### virtualisation
-    spice-vdagent # frontend to spice vdagent (clipboard sharing in VMs)
 
     ### keyboards
     qmk
@@ -184,7 +183,7 @@
   # having a local postgres database to play around with is IMMENSELY helpful for trying stuff out
   # to connect just use postgres use with `psql --username=postgres`
   services.postgresql = {
-    enable = true;
+    enable = lib.mkDefault true;
     ensureDatabases = [ "mydatabase" ];
     extensions = ps: [ ps.plpgsql_check ];
     authentication = pkgs.lib.mkOverride 10 ''
@@ -198,10 +197,12 @@
   # postgresql.target is WantedBy=multi-user.target by default, putting it on
   # the graphical.target critical chain. Adding After=multi-user.target keeps
   # auto-start but means it starts after the desktop sequence, not before.
-  systemd.targets.postgresql.after = [ "multi-user.target" ];
+  systemd.targets.postgresql = lib.mkIf config.services.postgresql.enable {
+    after = [ "multi-user.target" ];
+  };
 
-  # VM/spice support
-  services.spice-vdagentd.enable = true;
+  # The NixOS service also installs the SPICE guest tools.
+  services.spice-vdagentd.enable = lib.mkDefault true;
 
   # printing
   services.printing.enable = true;

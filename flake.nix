@@ -7,6 +7,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixos-hardware = {
+      url = "github:NixOS/nixos-hardware";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     # Keep degen-home on the cached Vulkan build until unstable packages shaderc offline.
     nixpkgs-ollama.url = "github:NixOS/nixpkgs/0e38b80e89954d74990f056730ca713b6d95cdd6";
@@ -145,6 +149,20 @@
         # =======================================
         # personal devices: Tailscale
         # =======================================
+        # Surface Pro 7, Intel i5-1035G4, 8 GB
+        "surface-pro" = nixpkgs.lib.nixosSystem {
+          system = x86System;
+          specialArgs = mkArgs x86System;
+          modules = [
+            inputs.nixos-hardware.nixosModules.microsoft-surface-pro-intel
+            ./modules/nixos-base-packages.nix
+            ./modules/nixos-core-desktop.nix
+            ./modules/nixos-extended-desktop.nix
+            ./hosts/surface-pro/configuration.nix
+            (import ./modules/nixos-tailscale.nix { tray = true; operator = "jollof"; })
+          ];
+        };
+
         # desktop home PC
         "jollof-home" = nixpkgs.lib.nixosSystem {
           system = x86System;

@@ -1,0 +1,80 @@
+# Surface Pro 7. Use the desktop apps without the workstation services.
+{ pkgs, ... }:
+let
+  hostKeys = import ../../secrets/host-keys.nix;
+  userKeys = import ../../secrets/user-keys.nix;
+in
+{
+  imports = [
+    ./hardware-configuration.nix
+    ../../modules/ssh-client.nix
+  ];
+
+  boot.loader = {
+    efi.canTouchEfiVariables = true;
+    grub = {
+      enable = true;
+      devices = [ "nodev" ];
+      efiSupport = true;
+      configurationLimit = 3;
+    };
+  };
+
+  i18n.defaultLocale = "en_GB.UTF-8";
+  console.keyMap = "uk";
+  time.timeZone = "Europe/London";
+  networking.hostName = "surface-pro";
+  my.ssh.defaultUser = "jollof";
+  networking.networkmanager.enable = true;
+  services.resolved.enable = true;
+  networking.networkmanager.dns = "systemd-resolved";
+
+  # Accept remote logins through Tailscale only.
+  programs.ssh.knownHosts = hostKeys.allKnownHosts;
+  services.openssh = {
+    enable = true;
+    openFirewall = false;
+    settings.PasswordAuthentication = false;
+    settings.KbdInteractiveAuthentication = false;
+  };
+  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 22 ];
+
+  # Set the local login password with nixos-enter --root /mnt -c 'passwd jollof'
+  # after nixos-install, before rebooting.
+  users.users.jollof = {
+    isNormalUser = true;
+    openssh.authorizedKeys.keys = hostKeys.trustedKeys ++ userKeys.trustedKeys;
+    extraGroups = [ "wheel" "networkmanager" "video" "ydotool" "input" ];
+    shell = pkgs.zsh;
+  };
+
+  nixpkgs.config.allowUnfree = true; # Brave in the core desktop
+  hardware.graphics.enable = true;
+  hardware.bluetooth.enable = true;
+  services.blueman.enable = true;
+  services.libinput.enable = true;
+  services.udisks2.enable = true;
+  security.rtkit.enable = true;
+  services.pipewire = {
+    enable = true;
+    alsa.enable = true;
+    pulse.enable = true;
+  };
+
+  services.postgresql.enable = false;
+  services.spice-vdagentd.enable = false;
+
+  programs.zsh.enable = true;
+  services.envfs.enable = true; # /bin/bash in the desktop scripts
+  environment.localBinInPath = true;
+  environment.sessionVariables.XDG_CONFIG_HOME = "$HOME/.config";
+
+  # Compress cold pages and keep local builds from competing for all 8 GB.
+  zramSwap.enable = true;
+  nix.settings = {
+    experimental-features = [ "nix-command" "flakes" ];
+    max-jobs = 1;
+    cores = 2;
+  };
+  system.stateVersion = "26.05";
+}
