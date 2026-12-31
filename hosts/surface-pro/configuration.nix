@@ -17,6 +17,8 @@ in
       devices = [ "nodev" ];
       efiSupport = true;
       configurationLimit = 3;
+      font = "${pkgs.dejavu_fonts}/share/fonts/truetype/DejaVuSansMono.ttf";
+      fontSize = 40;
     };
   };
 
