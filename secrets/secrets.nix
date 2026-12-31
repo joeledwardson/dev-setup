@@ -115,6 +115,10 @@ in
 
   # paseo daemon login, KEY=value line: PASEO_PASSWORD - random, `openssl rand -hex 24`
   "paseo-env.age".publicKeys = allKeys;
+  # Keep the portable Surface out of the shared host trust groups.
+  "surface-pro-paseo-env.age".publicKeys = trustedKeys ++ [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAIByDJEXEIR95N4toNpXh9WOOgGdkOt98ah+K/NC2F5 root@surface-pro"
+  ];
 
   # client ID and secret for gcalcli, on my personal google account
   # Createdvia the GCP clients portal https://console.cloud.google.com/auth/clients

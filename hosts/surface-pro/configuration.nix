@@ -8,9 +8,21 @@ in
   imports = [
     ./hardware-configuration.nix
     ../../modules/ssh-client.nix
+    (import ../../modules/nixos-keyd.nix {
+      keyboardIds = [ ];
+      keychronLayoutIds = [ "045e:09c0:8cef545f" ]; # Surface Type Cover keyboard
+    })
+    (import ../../modules/paseo.nix {
+      hostName = "localhost";
+      port = 9810;
+      user = "jollof";
+      desktop = true;
+      envFile = ../../secrets/surface-pro-paseo-env.age;
+    })
   ];
 
   boot.loader = {
+    timeout = 1;
     efi.canTouchEfiVariables = true;
     grub = {
       enable = true;
@@ -58,6 +70,7 @@ in
   hardware.bluetooth.enable = true;
   services.blueman.enable = true;
   services.libinput.enable = true;
+  services.logind.settings.Login.HandlePowerKey = "suspend";
   services.udisks2.enable = true;
   security.rtkit.enable = true;
   services.pipewire = {
@@ -73,6 +86,8 @@ in
   services.envfs.enable = true; # /bin/bash in the desktop scripts
   environment.localBinInPath = true;
   environment.sessionVariables.XDG_CONFIG_HOME = "$HOME/.config";
+  # Hyprland explicitly exports the session variables with uwsm finalize.
+  environment.sessionVariables.UWSM_WAIT_VARNAMES_SETTLETIME = "0";
 
   # Compress cold pages and keep local builds from competing for all 8 GB.
   zramSwap.enable = true;

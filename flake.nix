@@ -154,6 +154,7 @@
           system = x86System;
           specialArgs = mkArgs x86System;
           modules = [
+            inputs.agenix.nixosModules.default
             inputs.nixos-hardware.nixosModules.microsoft-surface-pro-intel
             ./modules/nixos-base-packages.nix
             ./modules/nixos-core-desktop.nix

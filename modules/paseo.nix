@@ -4,7 +4,7 @@
 # desktop = true also installs the Electron desktop app; only useful on hosts with a graphical session
 # nixpkgs-unstable supplies the server, CLI and desktop app, prebuilt on cache.nixos.org.
 # Do not overrideAttrs them: any override forces a local build that downloads the whole npm tree.
-{ hostName, port, user, desktop ? false }:
+{ hostName, port, user, desktop ? false, envFile ? ../secrets/paseo-env.age }:
 { pkgs, pkgs-unstable, config, ... }:
 
 let
@@ -130,7 +130,7 @@ in {
   environment.etc."paseo/plugins/keybindings".source = keybindingsPlugin;
 
   # holds PASEO_PASSWORD, needed by every web, phone or CLI client
-  age.secrets.paseo-env.file = ../secrets/paseo-env.age;
+  age.secrets.paseo-env.file = envFile;
 
   environment.systemPackages = [ paseo ] ++ pkgs.lib.optional desktop paseoDesktop;
 

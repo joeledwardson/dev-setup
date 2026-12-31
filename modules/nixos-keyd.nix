@@ -33,7 +33,7 @@ in {
   services.keyd = {
     enable = true;
     keyboards = {
-      default = {
+      default = lib.mkIf (keyboardIds != []) {
         ids = keyboardIds;
         settings = {
           inherit main;
