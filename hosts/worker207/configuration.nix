@@ -124,7 +124,6 @@ in
   programs.virt-manager.enable = true;
 
   environment.systemPackages = with pkgs; [
-    (callPackage ../../pkgs/dictate { })
     cdrkit # Builds the cloud-init seed ISO used by local Packer images.
     kitty.terminfo
     qemu_kvm # Runs the local Packer image build with KVM acceleration.

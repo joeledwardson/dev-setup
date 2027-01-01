@@ -7,6 +7,8 @@ scratchpads
 # claude synced skills?
 configs/agents/skills/synced/
 configs/agents/skills/.trash/
+# skills the Paseo app installs and keeps updated (each has .paseo-managed-files.json)
+configs/agents/skills/paseo*/
 
 # simpler to put all repos clonsed for inspiration in a combined sub-dir
 third-party

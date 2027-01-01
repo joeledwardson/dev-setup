@@ -142,6 +142,7 @@
             ./modules/nixos-core-desktop.nix
             ./modules/nixos-extended-desktop.nix
             ./modules/nixos-sandbox.nix
+            ./modules/nixos-dictation.nix
             ./hosts/worker207/configuration.nix
             (import ./modules/nixos-netbird.nix { tray = true; })
             ./modules/nixos-work.nix
@@ -194,6 +195,7 @@
             ./modules/nixos-base.nix
             ./modules/nixos-core-desktop.nix
             ./modules/nixos-extended-desktop.nix
+            ./modules/nixos-dictation.nix
             ./hosts/degen-home/configuration.nix
             (import ./modules/nixos-tailscale.nix { tray = true; operator = "jollof"; })
             # laptop keyboard

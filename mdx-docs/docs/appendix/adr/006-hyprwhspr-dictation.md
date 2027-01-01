@@ -4,7 +4,7 @@ title: "ADR-006 — Hyprwhspr Dictation"
 
 # ADR-006 — Voice dictation: one daemon (`hyprwhspr-rs`) over hand-wired glue
 
-**Status**: Accepted  
+**Status**: Superseded (2027-01-01). Every dictation host now runs the local Electron + Parakeet `dictate` app (`pkgs/dictate/`), and hyprwhspr-rs has been removed.  
 **Date**: 2026-06-20  
 **Context**: I want push-to-talk dictation on Wayland/Hyprland — hold a key, speak, have the text typed into whatever window is focused (terminal, Claude Code prompt, browser). Fully local, no API key. An earlier attempt this month wired this by hand from three separate tools (`whisper.cpp` + `wtype` + `swhkd`); see *Local voice dictation on Linux* in dev-log 2026-06. This records the move to a single integrated daemon and how it's scaffolded in NixOS.
 
