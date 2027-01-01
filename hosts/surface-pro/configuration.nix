@@ -81,6 +81,11 @@ in
     HandlePowerKey = "hibernate";
     HandleLidSwitch = "hibernate";
   };
+  # The built-in clock has been wrong since the battery died (2026-12-31), so the
+  # time is behind after hibernation. Check it online as soon as we wake.
+  powerManagement.resumeCommands = ''
+    ${pkgs.systemd}/bin/systemctl restart --no-block systemd-timesyncd.service
+  '';
   services.udisks2.enable = true;
   security.rtkit.enable = true;
   services.pipewire = {
