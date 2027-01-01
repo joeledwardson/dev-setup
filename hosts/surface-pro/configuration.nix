@@ -70,13 +70,17 @@ in
   hardware.bluetooth.enable = true;
   services.blueman.enable = true;
   services.libinput.enable = true;
-  # Fall back to ordinary suspend if hibernation is unavailable.
+  # Hibernation saves memory to this file. Same size as modules/nixos-base.nix,
+  # which this host does not import.
+  swapDevices = [{
+    device = "/var/lib/swapfile";
+    size = 32 * 1024; # 32 GiB
+  }];
+  # Hibernate instead of sleeping. Ordinary sleep drains about 2.75% per hour.
   services.logind.settings.Login = {
-    HandlePowerKey = "sleep";
-    HandleLidSwitch = "sleep";
-    SleepOperation = "suspend-then-hibernate suspend";
+    HandlePowerKey = "hibernate";
+    HandleLidSwitch = "hibernate";
   };
-  systemd.sleep.settings.Sleep.HibernateDelaySec = "30min";
   services.udisks2.enable = true;
   security.rtkit.enable = true;
   services.pipewire = {
