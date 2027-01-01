@@ -1,4 +1,11 @@
-# Observability & monitoring
+---
+title: "ADR-015 Observability landscape"
+---
+
+# ADR-015 — Observability & monitoring landscape
+
+**Status**: Background analysis, no decision made here. The trials and choices are in [ADR-005](./005-homelab-observability-stack) and [ADR-012](./012-observability-revisited).  
+**Date**: 2026-06-18 (moved from the reference section on 2027-01-01, hence the high number)
 
 How to monitor a script that runs forever (a daemon) or on a schedule (cron), at homelab / small-startup scale — what the tools actually are, what real setups use, and a base template to start from. Grounded in real writeups (see [Further reading](#further-reading)), not vendor decks.
 

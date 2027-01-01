@@ -6,12 +6,12 @@ title: "ADR-005 — Homelab Observability Stack"
 
 **Status**: Superseded in part — see [Amendment (2026-09-07)](#amendment-2026-09-07-what-happened-when-i-tried-them) at the end. The trial ran; two of this ADR's premises turned out to be wrong.
 **Date**: 2026-06-20 · **Amended**: 2026-09-07  
-**Context**: The landscape is mapped in [reference/observability](../../reference/observability). For host metrics + dashboards + alerts on the homelab boxes, two approaches are worth trialling on real hardware. The rest are ruled out: **Netdata** (its RAM-growth bug is open and recurred on v2.8.2 in Dec 2025, the UI went proprietary, and it was dropped from Debian — enshittification), and **SigNoz** (OpenTelemetry/ClickHouse all-in-one — too enterprise-shaped and heavy for this scale).
+**Context**: The landscape is mapped in [ADR-015](./015-observability-landscape). For host metrics + dashboards + alerts on the homelab boxes, two approaches are worth trialling on real hardware. The rest are ruled out: **Netdata** (its RAM-growth bug is open and recurred on v2.8.2 in Dec 2025, the UI went proprietary, and it was dropped from Debian — enshittification), and **SigNoz** (OpenTelemetry/ClickHouse all-in-one — too enterprise-shaped and heavy for this scale).
 
 **Decision**: Trial **Beszel** (lightweight, dashboard + alerts in one) and **Prometheus + Grafana + Alertmanager** (the standard, for when PromQL and the ecosystem are wanted). Minimal NixOS configs below. Beszel is the default-light; reach for the Prometheus stack only once Beszel's fixed metric set isn't enough.
 
 :::info Dashboards are a parallel concern to alerts
-Both stacks give you a **dashboard to *look* at CPU/RAM/IOPS trends** (proactive) *and* an **alert path to be *told*** (reactive). The dashboard is useful with zero alert rules set — see the reference page.
+Both stacks give you a **dashboard to *look* at CPU/RAM/IOPS trends** (proactive) *and* an **alert path to be *told*** (reactive). The dashboard is useful with zero alert rules set — see ADR-015.
 
 :::
 
