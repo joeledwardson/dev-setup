@@ -1,10 +1,8 @@
-{ pkgs, config, commonGroups, ... }:
+{ pkgs, commonGroups, ... }:
 
 let
   ssh-keys = import ../../secrets/host-keys.nix;
   user-keys = import ../../secrets/user-keys.nix;
-  liteLLMPort = 9177;
-
 in {
   imports = [
     ./hardware-configuration.nix
@@ -84,50 +82,5 @@ in {
   # Install terminal definitions for Kitty SSH sessions.
   environment.systemPackages = [ pkgs.kitty.terminfo ];
 
-  # Pull qwen2.5vl:3b manually for LiteLLM so rebuilds don't depend on the model registry.
   services.ollama.enable = true;
-
-  services.litellm = {
-    enable = true;
-    host = "127.0.0.1"; # Remote access uses Tailscale Serve.
-    port = liteLLMPort;
-    environmentFile = config.age.secrets."litellm-env".path;
-    # LiteLLM resolves this key from its environment file.
-    settings.general_settings.master_key = "os.environ/LITELLM_MASTER_KEY";
-    # Edit this file and restart LiteLLM to add models without rebuilding NixOS.
-    settings.include = [ "/var/lib/litellm/models.yaml" ];
-    settings.model_list = [
-      {
-        model_name = "qwen-vl";
-        litellm_params = {
-          model = "ollama/qwen2.5vl:3b";
-          api_base = "http://127.0.0.1:11434";
-        };
-      }
-      {
-        model_name = "qwen3-coder";
-        litellm_params = {
-          model = "openrouter/qwen/qwen3-coder-30b-a3b-instruct";
-          api_key = "os.environ/OPENROUTER_API_KEY";
-        };
-      }
-      {
-        model_name = "qwen3-vl";
-        litellm_params = {
-          model = "openrouter/qwen/qwen3-vl-32b-instruct";
-          api_key = "os.environ/OPENROUTER_API_KEY";
-        };
-      }
-    ];
-  };
-
-  # Create the required include file as the service’s DynamicUser.
-  systemd.services.litellm.serviceConfig.ExecStartPre = [
-    (pkgs.writeShellScript "litellm-seed-models-yaml" ''
-      if [ ! -e /var/lib/litellm/models.yaml ]; then
-        echo "model_list: []" > /var/lib/litellm/models.yaml
-      fi
-    '')
-  ];
-
 }

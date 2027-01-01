@@ -16,12 +16,8 @@ in
   "beszel-work-agent-env.age".publicKeys = allKeys;
   # ollama cloud API key (paid subscription) - grabbed from here https://ollama.com/settings/keys
   "ollama-api-key.age".publicKeys = allKeys;
-  # env file for the litellm proxy - holds these secrets, as KEY=value lines:
-  # 1. LITELLM_MASTER_KEY - the key clients must send to use the proxy at all.
-  #    make one with `openssl rand -hex 24` and put sk- on the front
-  # 2. OPENROUTER_API_KEY - lets the proxy call hosted models (qwen3-coder).
-  #    grab from https://openrouter.ai/keys (prepaid credits, one key = many models)
-  "litellm-env.age".publicKeys = allKeys;
+  "opencode-api-key.age".publicKeys = allKeys;
+  "openrouter-api-key.age".publicKeys = allKeys;
 
   # ENV file for sparkyfitness secrets deployment
   "sparkyfitness-secrets.age".publicKeys = allKeys;

@@ -27,6 +27,23 @@
       "resource": "ollama-cloud"
     }
   ],
+  "providers": {
+    "ollama-cloud": {
+      "settings": {
+        "apiKey": "{file:/run/agenix/ollama-api-key}"
+      }
+    },
+    "opencode-go": {
+      "settings": {
+        "apiKey": "{file:/run/agenix/opencode-api-key}"
+      }
+    },
+    "openrouter": {
+      "settings": {
+        "apiKey": "{file:/run/agenix/openrouter-api-key}"
+      }
+    }
+  },
   "mcp": {
     "servers": {
       "agentmail": {

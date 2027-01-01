@@ -54,8 +54,6 @@ in {
       "reverse_proxy localhost:${toString config.nixflix.usenetClients.sabnzbd.settings.misc.port}";
     virtualHosts."seerr.${domain}".extraConfig =
       "reverse_proxy localhost:${toString config.nixflix.seerr.port}";
-    virtualHosts."litellm.${domain}".extraConfig =
-      "reverse_proxy localhost:${toString config.services.litellm.port}";
     virtualHosts."matrix.${domain}".extraConfig =
       "reverse_proxy localhost:8008";
     virtualHosts."gatus.${domain}".extraConfig =
