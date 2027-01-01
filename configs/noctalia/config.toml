@@ -3,6 +3,13 @@ offline_mode = true
 clipboard_enabled = true
 clipboard_auto_paste = "off"
 
+# The power menu is a row, so Ctrl+N/P must also move right/left there.
+[keybinds]
+up = ["up", "ctrl+p"]
+down = ["down", "ctrl+n"]
+left = ["left", "ctrl+p"]
+right = ["right", "ctrl+n"]
+
 [bar]
 order = ["default"]
 
