@@ -18,7 +18,8 @@ The older [orchestration research](/appendix/adr/001-claude-code-orchestration) 
 
 ## What's here
 
-- **[Reference](/reference/observability)** — Extracted cheat sheets and deep dives (the observability page below is the rendering test).
+- **[Dev Log](/dev-log/)** — Notes by month, with bookmarks to the useful bits.
+- **[ADR-015 — observability landscape](/appendix/adr/015-observability-landscape)** — What each monitoring tool does and how they compare.
 - **[ADR-001 — orchestration](/appendix/adr/001-claude-code-orchestration)** — Architecture decision record with Mermaid diagrams.
 
 ## Repo

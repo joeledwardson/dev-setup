@@ -118,7 +118,12 @@ The shared desktop module starts [Noctalia](https://docs.noctalia.dev/) with the
 
 Keep the Hyprland dotfiles and system build on the same revision. After switching from Waybar, sign out and back in to start a clean session. Noctalia loads the defaults and widgets from `configs/noctalia`. Personal settings in `~/.config/noctalia/config.toml` and changes made in Settings take precedence.
 
-See the [isolated desktop test](trial/README.md) for shortcuts and a way to try the setup without switching the host.
+- **Super + Space** launches apps. **Super + A** opens Control Center.
+- **Super + F** scans the full screen for Neru hints, including the bar.
+- **Super + V** opens text and image history. **Super + X** opens capture options and stops a recording.
+- **Super + C** dismisses a notification. **Super + Shift + C** copies the last code from a notification body.
+- **Super + U** toggles dictation.
+- **Super + Backspace** opens the session menu.
 
 ## Wallpapers
 Wallpapers shameless stolen from [mylinuxforwork dotfiles repo](https://github.com/mylinuxforwork/dotfiles/tree/main)
