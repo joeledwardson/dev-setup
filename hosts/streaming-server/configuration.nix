@@ -21,6 +21,7 @@ in {
     ./homepage.nix
     ./glance.nix
     ./pages.nix
+    ./paseo.nix
     ./trilium.nix
 
     (import ../../modules/nixos-secrets.nix { owner = "claude"; })

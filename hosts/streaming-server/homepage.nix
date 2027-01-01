@@ -100,10 +100,11 @@ in {
         ];
       }
       {
-        # hosted on other machines, not this one. each sets up its own DNS record and cert.
+        # the dev-* ones are hosted on dev-box, which sets up its own DNS records and certs.
         # none of these apps has an upstream icon, so they use material design icons;
         # a `-#rrggbb` suffix colours an mdi icon, otherwise it renders plain grey
         Coding = [
+          (link { name = "streaming-paseo"; icon = "mdi-robot-happy-outline-#a78bfa"; description = "coding agents on streaming-server"; })
           (link { name = "dev-paseo"; icon = "mdi-robot-happy-outline-#a78bfa"; description = "coding agents on dev-box"; })
           (link { name = "dev-usage"; icon = "mdi-chart-timeline-variant-#38bdf8"; description = "agent sessions and tool calls on dev-box"; })
           (link { name = "dev-wisp"; icon = "mdi-bell-ring-#fbbf24"; description = "scheduled agent alerts on dev-box"; })
